@@ -1,0 +1,1455 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=27mm,top=26mm,bottom=27mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,microtype,fancyhdr,xcolor}
+\definecolor{linkblue}{RGB}{18,67,109}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+            bookmarksnumbered=true,unicode]{hyperref}
+\hypersetup{
+  pdftitle={Sharp scalar sum-of-squares bounds and local symmetries for seven-qubit error detection},
+  pdfauthor={Chucheng Xiang},
+  pdfsubject={Quantum codes of distance two; exact certificates for two truncated moment problems},
+  pdfkeywords={quantum error detection, sum of squares, moment matrices, local unitary symmetries}
+}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\urlstyle{same}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\file}[1]{\texttt{\nolinkurl{#1}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Seven-qubit error detection}
+\fancyhead[R]{\small Chucheng Xiang}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{4pt}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{certificate}[lemma]{Certificate}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\LV}{\widehat{\mathcal L}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Xt}{\widetilde X}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\dyad}[1]{\ket{#1}\bra{#1}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\vct}{vec}
+\DeclareMathOperator{\PU}{PU}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\SO}{SO}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\cyc}{cyc}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\diag}{diag}
+
+\title{\bfseries Sharp scalar sum-of-squares bounds and local\\[2pt]
+       symmetries for seven-qubit error detection}
+\author{Chucheng Xiang\\[3pt]
+  \small\href{mailto:xcc2020@mail.ustc.edu.cn}{\texttt{xcc2020@mail.ustc.edu.cn}}\\[-1pt]
+  \small\href{https://orcid.org/0009-0000-3310-5528}{ORCID: 0009-0000-3310-5528}}
+\date{\small 18 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The largest dimension of a seven-qubit subspace detecting all single-qubit
+errors is known to be either 24 or 25. We determine the exact integer
+cutoff of two scalar sum-of-squares relaxations: degree four in the
+projector and degree eight in the encoding isometry. Both admit dimension
+25, even with the pure-code equations. A rational four-copy moment tensor
+gives the projector witness. To lift it to the isometry variables we resolve
+the logical tensor contractions and test six families of physical matrices;
+this proves positivity on arbitrary real squares, not only invariant ones.
+In the other direction, one integer certificate excludes dimension 26
+without partitioning the marginal parameters. We also prove that the
+projective group of local products preserving any hypothetical
+dimension-25 code is finite, solvable and projectively faithful on the code.
+Element orders lie in \(\{1,2,3,4,6,8\}\); every element of order three acts
+on at least six sites, and a Sylow \(3\)-subgroup has order at most three.
+Neither result decides whether the dimension-25 code exists.
+\end{abstract}
+
+\section{Introduction}
+
+Let \(\HH=(\C^2)^{\otimes 7}\), \(D=\dim\HH=128\), and let \(\EE\) be the
+21 single-site nonidentity Pauli operators. A subspace \(\CC\subseteq\HH\)
+of dimension \(K\), with orthogonal projector \(P\), detects every error
+on one qubit if and only if
+\begin{equation}\label{eq:detect}
+ PEP=\frac{\Tr(PE)}{K}P\qquad(E\in\EE).
+\end{equation}
+Indeed the local Paulis and the identity span the one-site matrix algebra.
+This is the detection form of the Knill--Laflamme condition \cite{KL}.
+We write \(((7,K,2))_2\) for such a code, with distance \emph{at least}
+two. Purity here means that all 21 scalars in \eqref{eq:detect} vanish.
+Neither additivity nor any permutation symmetry is part of the definition.
+
+The maximum possible \(K\) is Open Quantum Problem A49 \cite{A49}.
+The five-qubit nonadditive code of Rains, Hardin, Shor and Sloane
+\cite{RHSS} and the extension in Rains's 1997 preprint, published in
+1999 \cite[Theorems 2 and 4]{Rains}, give a pure \(K=24\) code and the
+upper bound \(K\le80/3\). The rational semidefinite programming (SDP)
+table of Angl\`es Munn\'e and Huber \cite[Table 1]{AH} records \(24\)--\(26\).
+The author's earlier work \cite{Xiang26} excludes general \(K=26\)
+by coupling to one-qubit partial-trace complements and certifying a
+cover of the remaining marginal parameters. See also \cite{XiangOdd}
+for odd-length bounds and three-copy certificates. In particular,
+\begin{equation}\label{eq:open}
+ K_{\rm code}\in\{24,25\}.
+\end{equation}
+The question for a relaxation is different: can it distinguish the last
+two possibilities? Here the answer is negative for two explicit truncations.
+
+\subsection{The two relaxations}
+
+For real polynomial equations \(h=0\) and even \(d\), a degree-\(d\)
+\emph{pseudoexpectation} is a real linear functional on polynomials of total
+degree at most \(d\) satisfying
+\begin{equation}\label{eq:pseudo}
+ \LL(1)=1,\qquad \LL(f^2)\ge0\quad(\deg f\le d/2),\qquad
+ \LL(gh)=0\quad(\deg g+\deg h\le d).
+\end{equation}
+The last test is imposed for each equation and every allowed multiplier.
+Complex equations mean their real and imaginary parts. We extend
+\(\LL\) complex linearly, so positivity is equivalent to
+\(\LL(|f|^2)\ge0\) for complex \(f\) of degree at most \(d/2\).
+These are scalar equality-ideal relaxations. No additional inequalities or
+matrix localizers are imposed. A feasible \(\LL\) rules out an identity
+\(-1=\sum_i f_i^2+\sum_j g_jh_j\) with each term of degree at most \(d\);
+see \cite{Laurent} for the moment and sum-of-squares (SOS) framework.
+
+The \emph{projector system} consists of \(P=P^\dagger,\ P^2=P,\
+\Tr P=K\) and \eqref{eq:detect}. Its pure form adds \(\Tr(PE)=0\).
+The \emph{encoding system}, on \(V\in\C^{D\times K}\), is
+\begin{equation}\label{eq:encoding}
+ V^\dagger V=I_K,\qquad
+ V^\dagger EV=\frac{\Tr(V^\dagger EV)}{K}I_K\qquad(E\in\EE).
+\end{equation}
+For pure codes the second equation is replaced by \(V^\dagger EV=0\).
+The variables are the independent real and imaginary parts of the
+indicated matrices. Throughout \(K\) is a positive integer.
+
+\begin{theorem}[Sharp scalar cutoffs]\label{th:cutoff}
+The degree-four projector system is feasible exactly for
+\(1\le K\le25\). The degree-eight encoding system is feasible for exactly
+the same integers. Both statements hold separately for pure and general
+codes. At \(K=25\) the functionals may be taken rational in real
+coordinates. At \(K=26\) one degree-four certificate suffices for the
+general projector system.
+\end{theorem}
+
+The degree comparison matters. Substitution \(P=VV^\dagger\) transports
+a degree-four obstruction to degree eight. The reverse direction for
+feasible moments is more delicate. In fact one of our rational
+degree-four solutions cannot lift at all. A second solution passes all
+logical sectors. Theorem~\ref{th:cutoff} concerns these two scalar
+truncations, not every test on four copies or the complete
+state-polynomial hierarchy of Angl\`es Munn\'e, Nemec and Huber \cite{ANH}.
+
+\subsection{A restriction on genuine codes}
+
+For a genuine code let \(G\le\PU(2)^7\) consist of tuples of local
+unitaries whose tensor product preserves \(\CC\), with each local phase
+factored out. Site permutations and antiunitaries are excluded. The
+\emph{support} of an element is the number of nonscalar factors.
+
+\begin{theorem}[Local product symmetries]\label{th:symmetry}
+If a \(((7,25,2))_2\) code exists, \(G\) is finite and solvable and
+the restriction homomorphism \(G\to\PU(\CC)\) is injective. Every element
+has projective order in \(\{1,2,3,4,6,8\}\). An element of order three
+has support at least six. Every Sylow \(3\)-subgroup has order at most three.
+No purity hypothesis is needed.
+\end{theorem}
+
+This is an exclusion theorem: it asserts neither that any nonidentity
+symmetry exists nor that every listed order occurs. The distinction
+between physical and projective logical actions is important in
+transversal-gate questions \cite{EK}. Tiwari \cite{Tiwari} proves
+finiteness in this range and gives erasure and fixed-Pauli-sector
+obstructions without assuming uniform marginals. We include the needed
+arguments. He, Zhang, Huang and Zeng \cite[Section III]{He} derive finite
+representatives for diagonal logical actions using common first moments
+and integer linear algebra, and classify the nontrivial diagonal sector
+for \(((6,2,3))_2\). Our order restrictions use the simultaneous
+dimensions of many logical phase sectors at rank 25.
+
+\section{Normalization and the easy ranks}\label{sec:normal}
+
+Use the Pauli strings \(\sigma_a\) with \(a\in\{0,1,2,3\}^7\), in the order
+\(I,\sigma_x,\sigma_y,\sigma_z\) at each site. Put
+\[
+ \tau=\Tr/D,\qquad C=D/K,\qquad X=CP=\sum_a x_a\sigma_a,\qquad
+ x_a=\tau(X\sigma_a).
+\]
+Hermiticity makes the \(x_a\) real and the trace fixes \(x_0=1\), with
+\(0\) also denoting the all-zero string. Eliminating these affine
+relations preserves the degree budget: subtracting a substitution from
+a monomial telescopes into linear relations times monomials of one
+lower degree. The remaining equations are
+\begin{equation}\label{eq:pauli}
+ X^2=CX,\qquad XEX=Cx_E X\quad(E\in\EE),
+\end{equation}
+with \(x_E=0\) added in the pure system. Here \(x_E\) is the coefficient
+of the string \(E\).
+
+\begin{lemma}\label{lem:transport}
+An encoding pseudoexpectation of degree eight induces a projector
+pseudoexpectation of degree four, with purity preserved.
+\end{lemma}
+\begin{proof}
+Substitute \(P=VV^\dagger\). The two quadratic residuals become
+\(V(V^\dagger V-I)V^\dagger\) and \(V\) times the second residual of
+\eqref{eq:encoding} times \(V^\dagger\). The trace residual is a trace
+of \(V^\dagger V-I\), and similarly for the pure trace equations.
+All allowed multiples pull back with degree at most doubled, as do
+the polynomials being squared.
+\end{proof}
+
+If purity is instead written only as \(PEP=0\), tracing and using
+idempotence gives \(\Tr(PE)=0\) at cost two. At degree four this also
+suffices for the degree-one generator convention. Indeed
+\(\LL(x_E^2)=0\) and
+\(\sum_a\LL((x_E x_a)^2)=C\LL(x_E^2)=0\), using
+\(\sum_a x_a^2=C\) from \eqref{eq:pauli}. Each \(x_E x_a\) is therefore
+a null vector of the positive moment form. Pairing with arbitrary
+quadratics gives all the missing degree-three multipliers of \(x_E\).
+
+\begin{lemma}[Shadow slack]\label{lem:shadow}
+Write \(A_j=\sum_{\wt(a)=j}x_a^2\), where \(\wt\) counts nonidentity
+sites. Let \(J=(i\sigma_y)^{\otimes7}\), \(\Xt=JX^\T J^\dagger\), and
+\(S=\tau(X\Xt)\). Modulo the degree-four relations,
+\begin{equation}\label{eq:slack}
+ 5C-24=(24-C)A_1+16(A_2+A_3)+8(A_4+A_5)+2S.
+\end{equation}
+Every degree-four projector pseudoexpectation has \(\LL(S)\ge0\).
+\end{lemma}
+\begin{proof}
+This is the weight-zero shadow calculation underlying
+\cite[Theorem 2]{Rains}; compare \cite{Tiwari}. Conjugating a Pauli
+string by the 21 errors and summing gives the factor \(21-4\wt(a)\).
+Taking \(\tau(X^2)\) and \(\sum_E\tau(XEXE)\) in \eqref{eq:pauli}
+therefore gives
+\[
+ \sum_j A_j=C,\qquad \sum_j(21-4j)A_j=CA_1.
+\]
+Spin flip multiplies \(\sigma_a\) by \((-1)^{\wt(a)}\). Inserting
+\(S=\sum_j(-1)^j A_j\) and \(A_0=1\) gives \eqref{eq:slack}.
+Positivity of \(X\) was not an imposed inequality. Instead,
+\[
+ C^2 S\equiv\tau(X^2\Xt^2)
+ =\tau\big((X\Xt)^\dagger X\Xt\big).
+\]
+The congruence uses idempotence and its spin flip with multipliers of
+degree at most two. The right side is a sum of squared moduli of quadratics
+divided by \(D\).
+\end{proof}
+
+Consequently \(K\ge27\) is impossible, since the left side of
+\eqref{eq:slack} is then negative and all coefficients on the right
+are positive. A genuine code at \(K=25\) satisfies
+\begin{equation}\label{eq:bloch}
+ A_1\le\frac{5C-24}{24-C}=\frac5{59}.
+\end{equation}
+At the other end Rains's pure 24-dimensional code and its subspaces
+give point evaluations for every \(K\le24\); Appendix~\ref{app:replay}
+also gives a short direct check of this code. It remains to provide a
+pure witness at 25 and a general obstruction at 26.
+
+\section{Four-copy contraction coordinates}\label{sec:tensors}
+
+\subsection{Specifying a functional}
+
+At one site the real coefficient representation of local conjugation
+is \(W=\mathbf1\oplus\RR^3\) under \(\SO(3)\). In spin notation,
+\begin{equation}\label{eq:spins}
+ W^{\otimes2}\simeq 2[0]\oplus3[1]\oplus[2],
+\end{equation}
+so the space of invariant four-tensors has dimension \(2^2+3^2+1^2=14\).
+We use the following basis \(B_j\), writing slots as \(1,2,3,4\).
+An active slot has Pauli label in \(\{1,2,3\}\); all other slots must
+have label zero. The tensor vanishes outside the indicated support.
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+\(j\) & Active slots & Tensor and ordering\\
+\midrule
+0 & none & value \(1\)\\
+1--6 & two & Kronecker delta; pairs in lexicographic order\\
+7--10 & three & \(\eps_{abc}\) in increasing slot order, by omitted slot\\
+11--13 & four & products of deltas for \(12|34,13|24,14|23\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+We take \(\eps_{123}=1\). The ordinary Euclidean Gram is
+\begin{equation}\label{eq:Bgram}
+ \diag(1,3I_6,6I_4,6I_3+3\bm1\bm1^\T).
+\end{equation}
+In particular the three four-active tensors are independent but not
+orthogonal.
+
+Group the four copies by site. For a word \(t=(t_1,\ldots,t_7)\) of
+these letters define
+\[
+ B_t=\bigotimes_{i=1}^7 B_{t_i},\qquad
+ T_t(x)=\ip{B_t}{x^{\otimes4}} .
+\]
+A file entry \(z_t\) specifies a \emph{contraction}, \(N\LL(T_t)=z_t\),
+not a coefficient of the moment tensor. Here \(N=z_{(0,\ldots,0)}>0\).
+Use the same value under site permutations. A simultaneous permutation
+of the four slots permutes the letters and supplies the product of the
+signs for reordering the alternating tensors. Extend using those signs,
+with zero on unspecified orbits; conflicting signs force zero.
+
+To see that these instructions define an ordinary truncated functional,
+let \(\Pi\) be orthogonal projection onto the local-rotation invariants
+in the four-copy tensor space. Assign \(B_t\mapsto z_t/N\) linearly
+and precompose with \(\Pi\). Signed copy consistency makes the resulting
+tensor symmetric in the four whole strings. Evaluate a lower-degree
+monomial by padding its tensor of indices with zero strings. The result
+is well-defined on the commutative polynomial ring with \(x_0=1\).
+By \eqref{eq:Bgram} the projection is rational. Site and rotation
+invariance are imposed on \(\LL\), not on a putative code.
+
+The primal data vanish for an odd number of alternating letters, as
+under a simultaneous reflection at all sites. They also vanish when
+any whole slot has weight one. The latter proves all pure linear
+relations, including cubic multipliers: restriction to any fixed
+support pattern is invariant, and all its invariant basis contractions
+then vanish. We do not impose this vanishing in the general obstruction.
+
+\subsection{Testing every equation}\label{sec:equations}
+
+Allow the error label \(e\) to be the identity string as well, treating
+idempotence as \(X\sigma_e X=Cx_e X\). Use external slots
+\((e,a,c,d)\) for the error, output Pauli coefficient and multiplier
+\(x_cx_d\). On a single site define
+\begin{equation}\label{eq:marked}
+ (\mathcal K B_j)(p,q,c,d)=
+ \sum_{e,a=0}^3 B_j(e,a,c,d)
+ \frac{\Tr(\sigma_p\sigma_e\sigma_q\sigma_a)}{2}.
+\end{equation}
+The real and imaginary parts are invariant. Their expansions in the
+14 letters can be recovered by \eqref{eq:Bgram}, or by one test tuple
+for each letter followed by verification on all \(4^4\) tuples. At a
+four-active test tuple take distinct labels for the two pairs.
+
+The contracted equation polynomial for a word \(t\) is
+\begin{equation}\label{eq:relation}
+ R_t(x)=K\ip{\bigotimes_i\mathcal K B_{t_i}}{x^{\otimes4}}-D T_t(x).
+\end{equation}
+Here and below contraction with a complex coefficient tensor is
+bilinear. Only words with zero or one active site in the error slot are
+used. At an unmarked site there are five choices, and at a marked site
+nine. Up to site permutations this gives
+\(\binom{11}{4}+9\binom{10}{4}=2220\) tests.
+
+\begin{lemma}\label{lem:allrelations}
+For an invariant functional specified above, vanishing of all
+\(\LL(R_t)\) in this list is equivalent to \eqref{eq:pauli} with all
+allowed multipliers through degree four.
+\end{lemma}
+\begin{proof}
+Before contraction, the residuals evaluated by \(\LL\) form a tensor on
+\((e,a,c,d)\). It is invariant: Pauli multiplication and taking the Pauli
+coefficient are equivariant under local conjugation. For fixed error
+support the indicated products of letters span the corresponding
+invariant space. If every pairing vanishes, the tensor itself is zero.
+Padding \(c\) or \(d\) accounts for smaller multipliers. Conversely,
+\eqref{eq:relation} is a linear combination of just these multiples.
+\end{proof}
+
+\section{Lifting the logical indices}\label{sec:lift}
+
+In this section \(P=X/C\) is a formal matrix, not a random projector.
+Suppose \(K\ge4\) and \(\LL\) satisfies the projector equalities
+through degree four. We construct the unique right-unitary-invariant
+encoding moment tensor with the prescribed projector contractions.
+Positivity will be a separate test.
+
+\subsection{The pairing prescription}
+
+Write \(V_{r\alpha}\) and \(\overline V_{s\beta}\) for the formal
+complex coordinates obtained from the real and imaginary parts.
+Set moments with unequal numbers of barred and unbarred factors to zero.
+For \(m\) of each, \(0\le m\le4\), fix the physical indices
+\(\bm r,\bm s\), and require the moment tensor on the logical indices
+to be invariant under right \(U(K)\). For \(\pi\in S_m\), set
+\[
+ \delta_\pi(\bm\alpha,\bm\beta)=
+ \prod_{i=1}^m \delta_{\alpha_i,\beta_{\pi(i)}},
+ \qquad
+ T_\pi(\bm r,\bm s)=
+ \LL\left(\prod_{i=1}^m P_{r_i,s_{\pi(i)}}\right).
+\]
+The contraction with \(\delta_\pi\) is required to equal \(T_\pi\).
+Schur--Weyl duality \cite{FH} gives the permutation pairings as a
+spanning set, and \(m\) distinct labels show independence. Their Gram
+is \(G_m(\pi,\rho)=K^{\cyc(\pi^{-1}\rho)}\), counting fixed points
+as cycles. Thus the prescription is explicitly
+\begin{equation}\label{eq:wg}
+ \LV\left(\prod_{i=1}^m V_{r_i\alpha_i}\overline V_{s_i\beta_i}\right)
+ =\sum_{\pi,\rho\in S_m}\delta_\pi(\bm\alpha,\bm\beta)
+       (G_m^{-1})_{\pi,\rho}\,T_\rho(\bm r,\bm s).
+\end{equation}
+The empty value is 1. This is the unitary Weingarten inverse
+\cite{CS}. The defining tests are unchanged by reordering either set
+of factors, and exchanging the sets conjugates the values since \(P\)
+is Hermitian. By uniqueness we obtain a well-defined functional that
+is real on real polynomials. Gaussian rational entries of \(P\) in
+the Pauli coordinates and rational \(\LL\) give rational real moments.
+
+\begin{lemma}\label{lem:encideal}
+The functional \(\LV\) annihilates every product of an equation in
+\eqref{eq:encoding} and a multiplier of degree at most six. For pure
+projector data the pure encoding equations hold as well.
+\end{lemma}
+\begin{proof}
+A summed pair \(\sum_\alpha V_{r\alpha}\overline V_{s\alpha}\)
+inserts \(P_{rs}\) in the prescription: test against every pairing of
+the remaining indices, then use uniqueness. The same reasoning works
+with several such insertions.
+
+For \(V^\dagger EV\) keep its two indices free together with those of
+a multiplier monomial. Unbalanced tests vanish. In any pairing of the
+balanced tensor, the inserted indices either pair together or lie on
+two different pairs. In the first case the physical factor is
+\(\Tr(PE)\); on the right the identity gives a loop of value \(K\)
+times \(\Tr(PE)/K\). In the second case the factor is an entry of
+\(PEP\); the right side joins the two remaining ends to give the
+same entry of \(\Tr(PE)P/K\). At most two other \(P\)'s accompany a
+sandwich, and at most three accompany a trace. For \(E=I\) the
+required factors are \(K\) and \(P\) by trace and idempotence. In the
+pure case the error factors vanish. The degree-four projector
+relations suffice throughout. Since all invariant pairings agree, the
+full residual tensor vanishes, also for individual entries and both
+real-coordinate parts.
+\end{proof}
+
+\subsection{Positivity beyond invariant polynomials}
+
+The central circle separates polynomials by their charge, the number
+of unbarred factors minus the number of barred factors. Terms of
+different charge are orthogonal for \(\LV(f\bar g)\).
+Within a charge, homogenize each term to total degree four or three,
+according to parity, by multiplying by powers of
+\(T=\Tr(V^\dagger V)/K\). This preserves all pairings by
+Lemma~\ref{lem:encideal}, using \(T-1\) within the degree budget.
+For homogeneous degree three, use
+\[
+ \LV(|f|^2)=\frac1K\sum_{r,\alpha}
+                   \LV(|V_{r\alpha} f|^2).
+\]
+It therefore suffices to test bidegrees \((4,0),(3,1),(2,2)\) and
+their conjugates. This reduction does not average the test polynomial.
+
+For a matrix \(A\) let \(\vct A=\sum_{ij} A_{ij}\ket{i}\otimes\ket{j}\).
+Put \(W_P=\dyad{\vct P}\). Write \(U_\pi\) for permutation of physical
+tensor factors, \(\Gamma_q\) for partial transpose on the last \(q\)
+factors in the computational basis, and
+\[
+ Z_m=\sum_{\pi\in S_m}(G_m^{-1})_{\pi,\id}\,U_\pi,\qquad Z_0=1.
+\]
+The coefficients are central and unchanged by inversion, so the choice
+of inverse in the convention for \(U_\pi\) does not affect \(Z_m\).
+
+\begin{proposition}[Logical sector test]\label{prop:sectors}
+For each triple \((s,p,q)\) with \(2s+p+q=4,\ p\ge q\), form the
+physical matrix
+\begin{equation}\label{eq:D}
+ D_{s;p,q}=\LL\left[
+ W_P^{\otimes s}\otimes
+       \Gamma_q\big(P^{\otimes(p+q)} Z_{p+q}\big)\right].
+\end{equation}
+The functional \(\LV\) is positive on all squared moduli through
+degree eight if and only if these six matrices are positive semidefinite.
+\end{proposition}
+\begin{proof}
+For \(s\) already contracted pairs, use the array of degree-four
+monomials and sums of monomials
+\[
+ (\vct(VV^\dagger))^{\otimes s}\otimes
+             V^{\otimes p}\otimes\overline V^{\otimes q},
+\]
+where factors \(V\) expose both physical and logical indices. Let
+\(Q\) be its matrix of moments against its conjugate transpose. The
+first \(s\) factors are physical spectators, with arbitrary coefficient
+indices left open. Start with \(s=0\).
+
+Write \(E_0=\C^K\). Under \(V\mapsto VU^\T\), \(U\in U(K)\), the
+spectators are fixed and the remaining logical positions transform by
+\(U^{\otimes p}\otimes\bar U^{\otimes q}\). On
+\(E_0^{\otimes p}\otimes\overline E_0^{\otimes q}\) let \(H\) be the
+intersection of the kernels of every contraction \(C_{ij}\) between
+opposite types. When one type is absent take \(H\) to be the whole
+space. As \(K\ge p+q\), invariance of \(Q\) in logical indices expands
+it uniquely into pairings with physical matrix coefficients, before
+restricting to \(H\). Any pairing joining two indices in
+a row also joins two in the column, by counting the remaining ends.
+It annihilates \(H\) on the input side, and its range is perpendicular
+to \(H\). All other pairings are vertical permutations of like types
+and preserve \(H\). There are consequently no cross terms between
+\(H\) and \(H^\perp\).
+
+Consider first \(H\). A logical basis tensor with \(p+q\) pairwise
+distinct labels belongs to \(H\). Its diagonal compression isolates
+the coefficient \(D_*\) of the identity vertical permutation. In
+\eqref{eq:wg} the spectator sums insert \(W_P^{\otimes s}\) by the
+pairing rule, the distinct labels pick the identity pairing, and
+barred positions interchange their physical row and column indices.
+Thus \(D_*=D_{s;p,q}\).
+
+Let \(\Sigma=S_p\times S_q\), and let \(R_\pi,L_\pi\) permute
+respectively the surviving physical and logical slots. Simultaneously
+permuting like physical and logical slots in a row does not change
+the polynomial array; the same holds independently in a column.
+Thus \((R_\sigma\otimes L_\sigma)Q=Q=Q(R_\sigma\otimes L_\sigma)\).
+Writing the vertical part as \(\sum_\pi D_\pi\otimes L_\pi\) and
+comparing coefficients gives \(D_\pi=R_\pi D_*=D_*R_\pi\), since
+horizontal pairings stay horizontal. The restriction to \(H\) is
+\begin{equation}\label{eq:vertical}
+ \sum_{\pi\in\Sigma}(R_\pi D_*)\otimes L_\pi
+ =|\Sigma|\left(\frac1{|\Sigma|}\sum_{\pi\in\Sigma}
+            R_\pi\otimes L_\pi\right)(D_*\otimes I).
+\end{equation}
+The parenthesis is an orthogonal projection commuting with the last
+factor. This handles every logical isotype in \(H\), not just its
+invariant vectors.
+
+Finally \(H^\perp=\sum_{ij}\im C_{ij}^\dagger\). A summand inserts the
+unnormalized pair \(\sum_\alpha e_\alpha\otimes\bar e_\alpha\).
+Move that pair to fixed positions by a simultaneous permutation of
+physical and logical slots of like type. The polynomial with the moved
+coefficient tensor is identical. Perform this operation separately on
+the summands of an arbitrary vector and \emph{add the resulting
+coefficient tensors before evaluating the square}. This does not assume
+the summands are orthogonal or even independent. Summing over the pair
+gives one more factor \(\vct(VV^\dagger)\), so the resulting form is a
+restriction of the next \(Q\), with indices \((s+1,p-1,q-1)\).
+All cross terms, including those between different possible traces,
+are retained. The recursion ends when either type is absent. This proves
+sufficiency; necessity follows since each spectator array still consists
+of degree-four polynomials and \(D_*\) is its compression. Complex
+conjugation exchanges \(p,q\).
+\end{proof}
+
+\subsection{The one-pair terms and a failed lift}\label{sec:witness}
+
+For two surviving factors, \(Z_2=(I-F/K)/(K^2-1)\) with \(F\) the
+swap. For \((p,q)=(2,0)\) one may drop \(I-F/K\) when testing
+positivity: it is positive definite and commutes with the rest. For
+\((1,1)\) dropping it would be incorrect. In fact
+\[
+ \big((P\otimes P)F\big)^{\Gamma_1}=W_P .
+\]
+To spell out the normalization, let \(\mathcal B\) be the unitary
+with columns \(\vct(\sigma_a J)/\sqrt D\). Acting by \(J\) on the
+second physical position takes \(P^\T\) to its spin flip and
+\(\vct P\) to \(-\vct(PJ)\). In the \(\mathcal B\) coordinates the
+latter vector is \(-\sqrt D\,x/C\). With
+\(M=\LL[(x\otimes x)(x\otimes x)^\T]\), the \(1+1\) test becomes,
+up to a positive scalar,
+\begin{equation}\label{eq:variance}
+ K\LL\left[xx^\T\otimes\mathcal B^\dagger
+                     (X\otimes\Xt)\mathcal B\right]-D M\succeq0 .
+\end{equation}
+The two-pair test is just \(M\succeq0\) up to congruence and scaling.
+
+There is a concrete reason to test more than \(M\). Set
+\(X_2=\sum_{\wt(a)=2}x_a\sigma_a\) and \(B=I+7X_2\). In encoding
+coordinates with \(X=CVV^\dagger\),
+\begin{equation}\label{eq:counter}
+ \tau(XB\Xt B)=\frac{C^2}{D}\norm{V^\dagger BJ\overline V}_{\rm F}^2 .
+\end{equation}
+Every entry being squared has degree at most four. The left side is
+also obtained from the \(2+0\) test after removing the commuting
+factor, by using the linear map \(x\mapsto\vct(BJ)\).
+The auxiliary data \file{quartic.json.gz} satisfy all projector tests
+but give
+\[
+ \LL\big(\tau(XB\Xt B)\big)=-\frac{131332233499}{3750000000000}.
+\]
+Thus even an invariant degree-four solution need not lift. This
+excludes that solution, not the integer \(K=25\).
+
+\section{Physical positivity and the rational witness}\label{sec:physical}
+
+The size of one physical matrix in \eqref{eq:D} is \(D^4=268435456\).
+We describe the finite reductions in detail because an omitted
+multiplicity space would invalidate a feasibility certificate.
+The general symmetry principle for SOS is discussed in \cite{GP}.
+
+\subsection{Local spin and site permutations}
+
+Each \(\overline{\C^2}\) can be identified with \(\C^2\) by \(i\sigma_y\)
+for the \(\SU(2)\) action. For the four physical positions at one site
+we then have four ordinary spin-\(1/2\) representations. Pairing them
+in twos, the basis \(\vct(\sigma_a i\sigma_y)/\sqrt2\) identifies each
+pair with \(W_\C\): the singlet is fixed and the three other vectors
+rotate as the Pauli axes. Every matrix in \eqref{eq:D} commutes with the
+seven independent local actions and simultaneous site permutations.
+Indeed the original functional is invariant, \(Z_m\) commutes with the
+diagonal action, and partial transposition changes each affected
+representation to its conjugate.
+
+In \(W_\C^{\otimes2}\) with basis vectors \(\ket{ab}\) use the
+spin-zero embeddings \(\ket{00},\sum_{a=1}^3\ket{aa}\).
+For spin one, the three embeddings of component \(j\) are
+\[
+ \ket{0j},\qquad\ket{j0},\qquad
+ \sum_{a,b=1}^3\eps_{jab}\ket{ab}.
+\]
+The symmetric traceless part on active pairs is spin two. Summing a
+matrix entry between two embeddings over the magnetic index extracts its
+multiplicity entry up to positive scales. For spin two the kernel used
+is six times the symmetric traceless projector, with components on
+active indices
+\[
+ 3\delta_{ac}\delta_{bd}+3\delta_{ad}\delta_{bc}
+      -2\delta_{ab}\delta_{cd}.
+\]
+Changing normalization or multiplying the third spin-one embedding
+by \(i\) is a congruence. Schur's lemma on the product of the seven
+local groups separates the spin at each site; the magnetic factors
+are identities in orthonormal coordinates.
+
+Fix a spin assignment with counts \(n_0,n_1,h\) for spins \(0,1,2\).
+Site symmetry reduces the question to one assignment of each type.
+The multiplicity form on
+\((\C^2)^{\otimes n_0}\otimes(\C^3)^{\otimes n_1}\)
+commutes with \(S_{n_0}\times S_{n_1}\).
+Write \(F_\lambda\) for a Specht module and \(U_\lambda^{(r)}\) for
+the corresponding polynomial \(\GL_r\) module. Schur--Weyl duality
+decomposes each tensor power as
+\[
+  (\C^r)^{\otimes n}
+    =\bigoplus_{\lambda\vdash n,\ \ell(\lambda)\le r}
+          U_\lambda^{(r)}\otimes F_\lambda .
+\]
+The form is an identity on the Specht factors. Thus it suffices to
+test a full copy of each \(U_\lambda^{(2)}\otimes U_\mu^{(3)}\).
+
+\begin{lemma}[Coefficient Gram test]\label{lem:chart}
+Let \((a,b)\) count the columns of lengths \(1,2\) of \(\lambda\),
+and \((c,d,e)\) those of lengths \(1,2,3\) of \(\mu\). A full
+positivity test is given by one coefficient Gram for each tuple
+\begin{equation}\label{eq:shape}
+ a+2b+c+2d+3e+h=7,\qquad a,b,c,d,e,h\ge0 .
+\end{equation}
+For each diagram take the tensor product over its columns of the first
+\(j\) vectors of the indicated list, alternated for a column of length
+\(j\):
+\[
+  (1,u),(0,1);\qquad
+  (1,x,y),(0,1,z),(0,0,1).
+\]
+Use independent left and right parameters and take the matrix of
+coefficients of the resulting pairing polynomial.
+\end{lemma}
+\begin{proof}
+At zero parameters the nonzero tensor in each diagram has the indicated
+highest weight. Each raising operator kills it, since replacing a basis
+vector by an earlier one inside an initial wedge repeats a vector.
+It belongs to the highest-weight line of \(U_\lambda^{(r)}\) tensored
+with a single nonzero vector in \(F_\lambda\), and its group orbit spans
+one whole copy of \(U_\lambda^{(r)}\). The lower unitriangular orbit
+already spans that copy: upper triangular factors preserve the line,
+and lower unitriangular times upper triangular matrices form a dense
+cell in \(\GL_r\). By polynomial interpolation the coefficient vectors
+span exactly the same space as the orbit. The product of the two
+orbits therefore tests the required copy, even when the coefficient
+vectors have dependencies. The preceding decomposition proves
+sufficiency for the full form.
+\end{proof}
+
+\subsection{Finite evaluation of the kernels}
+
+Here are explicit rules for translating the lemma into integer operations.
+An entry of any local multiplicity kernel is a linear combination of the
+14 contractions. For each of its input and output slots, multiply the
+Pauli matrices in the prescribed order, change basis if needed, and
+expand by \eqref{eq:Bgram}. At different sites the transforms act
+independently. If \(A\) is the resulting local transform, the transformed
+contraction at a word \(t\) is
+\begin{equation}\label{eq:transfer}
+ \sum_{j_1,\ldots,j_7}\left(\prod_{\nu=1}^7 A_{t_\nu,j_\nu}\right)
+ z_{\operatorname{sort}(j_1,\ldots,j_7)} .
+\end{equation}
+One can apply one site at a time by retaining sorted words on the
+remaining sites. The stored \(z\)'s are values per word; they do not
+already include multinomial factors.
+
+For \(s=0\) first apply the central element \(Z_4\). The Pauli
+coefficient of a local right product by a permutation is obtained from
+\[
+ 2^{-4}\Tr\left[
+       (\sigma_{j_1}\otimes\cdots\otimes\sigma_{j_4})
+       (\sigma_{k_1}\otimes\cdots\otimes\sigma_{k_4}) U_\pi
+             \right].
+\]
+The trace factors along cycles; pulling out
+\(2^{\cyc(\pi)-4}\) leaves Gaussian integers. Restore its seventh
+power before summing permutations. Since \(X^{\otimes4}\) commutes
+with all slot permutations, one may compute a representative of each
+class, weight by class size, and average the resulting tensor over all
+24 conjugations. This precedes partial transpose. After conjugation
+by \(i\sigma_y\), a transposed slot contributes a minus sign on each
+active Pauli. In the first implementation the alternating local
+tensors are rephased to \(iB_j\) and the spin-one alternating embedding
+is multiplied by \(i\); the corresponding changes of phase on the
+contractions are included. For \(s=1,2\) use the formulas of
+Section~\ref{sec:witness}.
+
+For clarity, the polynomial step after the local transforms uses the
+following identity. If \(A\) now denotes a matrix of local linear forms,
+a length-\(j\) column on each side contributes a minor
+\(\det(A_{I,J})\), up to the positive factor \(j!\) for unnormalized
+alternation. This follows by permuting the \(j\) sites simultaneously
+on both sides. Length-two coordinates for the three-dimensional list
+in Lemma~\ref{lem:chart} are \((1,z,xz-y)\). Multiply the indicated
+column factors and the \(h\) spin-two factors. Replace a monomial in
+the 14 letters by its sorted-word moment, leaving the left and right
+parameters as row and column labels. Each exponent is at most seven,
+so packing successive exponents into three-bit fields introduces no
+carry. All cleared denominators are positive. Check the symmetric
+coefficient Gram by fraction-free elimination: a negative pivot fails,
+and a zero pivot must have a zero remaining row. This last condition
+follows from the two-by-two principal minors and makes skipping a
+zero pivot legitimate.
+
+\begin{certificate}[The dimension-25 witness]\label{cert:primal}
+The file \file{logical-eight.json.gz} specifies 2,129 signed-orbit
+representatives, with normalization \(N=831600000000000000000\).
+It passes the support and copy-symmetry checks and all 2,220 equation
+tests. The six families in \eqref{eq:D} are positive semidefinite,
+with the counts in Table~\ref{tab:psd}.
+\end{certificate}
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Contracted pairs \(s\) & Remaining \(p+q\) & Blocks & Rows & Positive pivots\\
+\midrule
+2 & \(0+0\) & 153 & 2,856 & 1,173\\
+1 & \(2+0\) & 153 & 2,856 & 2,326\\
+1 & \(1+1\) & 153 & 2,856 & 2,288\\
+0 & \(4+0\) & 153 & 2,856 & 2,480\\
+0 & \(3+1\) & 153 & 2,856 & 2,318\\
+0 & \(2+2\) & 153 & 2,856 & 2,282\\
+\midrule
+\multicolumn{2}{@{}l}{Total} & 918 & 17,136 & 12,867\\
+\bottomrule
+\end{tabular}
+\caption{Exact coefficient Grams for the final ray in the chart of
+Lemma~\ref{lem:chart}. The other 4,269 pivots have zero residual rows.
+These are not ranks of the unreduced physical matrices.}
+\label{tab:psd}
+\end{table}
+
+\begin{proof}[Verification]
+The integer replay \file{check_lift.py} uses \eqref{eq:marked},
+\eqref{eq:transfer} and Lemma~\ref{lem:chart}. A second replay,
+\file{check_adversarial.py}, uses \eqref{eq:Bgram} to obtain matrix
+elements directly in the four-qubit computational basis. For spin zero
+it takes two independent products of two singlets, for spin one
+three differences of one-excitation basis states, and for spin two
+\(\ket{0000}\). These are highest-weight vectors: each is killed by
+the total raising operator, and their multiplicities are \(2,3,1\).
+It evaluates all 24 physical permutations separately, retains the
+\(2+0\) swap, and uses the chart \((1,x,y+xz),(0,1,z),(0,0,1)\).
+Its wedge is \((1,z,-y)\). The different redundancies give 25,272
+rows but the same six positive-pivot counts. For each shape it checks
+the span dimension
+\((a+1)(c+1)(d+1)(c+d+2)/2\); restoring the dimensions of the Specht,
+magnetic and site-assignment factors gives \(16^7\) in each family.
+Both checks use exact integer or rational arithmetic.
+\end{proof}
+
+In particular \(M\succeq0\). Since \(x_0=1\) the vector \(x\otimes x\)
+includes all monomials of degree at most two, so \(M\) tests arbitrary
+quadratic squares. Lemma~\ref{lem:allrelations} gives the projector
+ideal, and Lemma~\ref{lem:encideal} and Proposition~\ref{prop:sectors}
+now give the full degree-eight encoding pseudoexpectation.
+For comparison, the value of \eqref{eq:counter} on this ray is
+\(6740233913813/37500000000000>0\).
+
+\section{A single general certificate at dimension 26}\label{sec:dual}
+
+The upper certificate uses only the projector moment matrix \(M\) and
+the equalities \eqref{eq:relation}. No coordinate is set to zero because
+an error has weight one. Any feasible functional can be averaged over
+local rotations and site permutations: the equations are equivariant,
+and both degree and positivity are preserved. Write \(\overline T_t\)
+for the site average of \(T_t\). The same convention applies to
+polynomials built from the matrix entries.
+
+\subsection{The integer combination}
+
+For a diagram as in \eqref{eq:shape}, let \(H_\nu(x)\) be a compressed
+matrix of the quadratic-monomial outer product, summed over magnetic
+indices and averaged over sites. We specify the exact conventions for
+the compressions used in the dual. The three spin kernels before
+the change of multiplicity basis can be written in local letter
+variables \(b_j\) as
+\begin{equation}\label{eq:dualforms}
+ \begin{pmatrix}b_0&b_6\\b_1&b_{11}\end{pmatrix},\quad
+ \begin{pmatrix}
+ b_5&b_4&b_7\\b_3&b_2&b_8\\b_9&b_{10}&b_{12}-b_{13}
+ \end{pmatrix},\quad
+ -2b_{11}+3b_{12}+3b_{13}.
+\end{equation}
+These are just the embeddings of Section~\ref{sec:physical} with the
+first two slots used for rows. On the spin-one kernel take the sum
+and difference of its first two channels, and multiply the alternating
+channel by \(i\). A row and column involving \(m\) and \(p\) alternating
+channels thus contribute a phase \(i^{p-m}\). Only differences of even
+parity occur within the stored blocks.
+
+For each column length take the matrix \(A\) of minors of that order
+in lexicographic subset order; use the minor itself, absorbing the
+positive factorial in the normalization. For \(n\) columns of equal
+length use the coefficients of
+\((\bm l^\T A\bm r)^n\) in independent row and column labels.
+They represent sums of tensor basis vectors over distinct arrangements
+of the same multiset. Multiply over column lengths and spins, and
+replace each degree-seven letter monomial \(b_{t_1}\cdots b_{t_7}\)
+by \(\overline T_t\). Each selected principal submatrix \(H_\nu\)
+is a sum or average of Gram compressions. Completeness of this list
+is unnecessary for an obstruction.
+
+\begin{certificate}[Unbinned integer separator]\label{cert:dual}
+With \(K=26\), the data in \file{general-26.json.gz} give 603 integer
+multipliers \(u_t\) of the real parts of the site-averaged
+\eqref{eq:relation}, and 236 positive definite integer matrices
+\(Y_\nu\), of largest order 27. The following identity holds after
+signed copy reduction:
+\begin{align}
+ \sum_t u_t\Re\overline{R_t}(x)+\sum_\nu\Tr(Y_\nu H_\nu(x))
+  &=-N_*+\sum_{t\ne0} r_t\overline T_t(x),\label{eq:dual}\\
+ N_*&=2010691608708247,\qquad
+     \sum_{t\ne0}|r_t|=26230725.\notag
+\end{align}
+Here overlines on \(R_t,T_t\) denote site averages, and \(0\) denotes
+the all-zero word.
+\end{certificate}
+\begin{proof}[Verification]
+Expand each equality by \eqref{eq:marked} and each matrix entry by
+\eqref{eq:dualforms} and the preceding column rules. A word that is
+carried to its negative under a signed slot permutation contributes
+zero. Otherwise add its signed coefficient to the representative.
+The 77,520 sorted words exhaust \(\binom{20}{7}\) possibilities. The
+all-zero word represents \(x_0^4=1\). This computation, implemented in
+\file{check_dual.py}, gives \eqref{eq:dual}; all 1,390 pivots in the
+\(Y_\nu\)'s are strictly positive. The independent implementation
+expands both triangles explicitly, instead of doubling the lower
+off-diagonal terms, and recovers the same totals. Appendix~\ref{app:replay}
+specifies the input conventions.
+\end{proof}
+
+\subsection{Absorbing the residual}
+
+The residual in \eqref{eq:dual} is not ignored. Flatten \(B_t\) into
+a matrix on quadratic monomials with the first two slots on one side.
+The local squared Frobenius norms in \eqref{eq:Bgram} are at most nine,
+so its operator norm is at most \(3^7\). Reordering and averaging
+preserve this bound. For any feasible functional,
+\begin{equation}\label{eq:norm}
+ \Tr M=\LL\left[\left(\sum_a x_a^2\right)^2\right]=C^2,\qquad
+ |\LL(\overline T_t)|\le 3^7\Tr M .
+\end{equation}
+The first equality uses the trace of idempotence with a quadratic
+multiplier. The last inequality is trace duality for \(M\succeq0\);
+in particular it includes all off-diagonal monomials. This norm
+estimate even holds pointwise for every rank-26 orthogonal projector,
+irrespective of its marginals. The ratio of the largest allowed
+correction to \(N_*\) is
+\begin{equation}\label{eq:ratio}
+ \frac{26230725\cdot3^7(128/26)^2}{2010691608708247}
+ =\frac{234973575475200}{339806881871693743}<\frac1{1400}.
+\end{equation}
+Thus the right side of \eqref{eq:dual} has strictly negative
+expectation; the left side has nonnegative expectation.
+
+One can equivalently obtain a literal SOS refutation without any
+closure assumption on SDP duality. Let \(A\) be the symmetric part of
+the flattened residual operator, \(r=\sum_{t\ne0}|r_t|\), and
+\(z=x\otimes x\). Add the nonnegative form
+\(z^\T(3^7rI-A)z\) to both sides of \eqref{eq:dual}. The right side
+is now the negative constant \(-N_*+3^7rC^2\) modulo degree-four
+ideal multiples. The Gram terms on the left are sums of real squares
+of quadratics, splitting real and imaginary parts if needed. Scaling
+by a positive constant gives the refutation.
+
+\begin{proof}[Proof of Theorem~\ref{th:cutoff}]
+For \(K\le24\) use point evaluations. Certificate~\ref{cert:primal}
+and the lift give pure feasibility at 25, hence also general
+feasibility. Certificate~\ref{cert:dual} with \eqref{eq:ratio}
+excludes general projector feasibility at 26; Lemma~\ref{lem:shadow}
+does so for every \(K\ge27\). Apply Lemma~\ref{lem:transport} for the
+encoding upper bounds. In particular the argument needs no
+monotonicity assumption on truncated feasibility as \(K\) varies.
+\end{proof}
+
+\section{From physical symmetries to a finite order problem}\label{sec:group}
+
+In the rest of the proof assume that \(P\) is a \emph{genuine}
+rank-25 code projector. All the arguments that follow apply to
+non-pure codes. We now use \(x\in\{0,1\}^7\) for a computational
+basis string, not for the earlier vector of Pauli coefficients.
+
+\subsection{Common marginals and erasure}
+
+Detection of all one-site matrix units means that the reduced density
+\(\rho_i\) at site \(i\) is the same for every unit vector of the code,
+hence for every density matrix supported on it. The squared Bloch
+lengths of these densities sum to \(A_1\). By \eqref{eq:bloch} both
+eigenvalues of every \(\rho_i\) are positive. In particular, in any
+product basis the signed bits \(2x_i-1\) have common means \(c_i\)
+satisfying
+\begin{equation}\label{eq:means}
+ \sum_{i=1}^7 c_i^2\le 5/59 .
+\end{equation}
+
+For a local product preserving the code,
+\(U_i\rho_i U_i^\dagger=\rho_i\). At an active site the two local
+eigenvalues of \(U_i\) are distinct, so a local eigenbasis diagonalizes
+the marginal as well. This remains true for a degenerate marginal.
+At an inactive site \(U_i\) is scalar and the basis can be chosen
+to diagonalize \(\rho_i\). In such a basis, writing an encoder across
+site \(i\) as \(V=\ket0\otimes V_0+\ket1\otimes V_1\), one has
+\begin{equation}\label{eq:erase}
+ V_b^\dagger V_{b'}=\delta_{bb'}p_b I,\qquad
+ p_0,p_1>0,\quad p_0+p_1=1 .
+\end{equation}
+Thus \(V_b/\sqrt{p_b}\) are isometries with orthogonal ranges. The
+factors \(p_b\) cannot in general be replaced by \(1/2\).
+
+An element of projective order \(q\) need only satisfy
+\(U^q=e^{i\theta}I\) for a representative product \(U\). After
+discarding local phases its factors may be written
+\(\diag(1,\omega^{a_i})\), \(\omega=e^{2\pi i/q}\).
+The exponents \(a_i\) are taken modulo \(q\), with
+\(\gcd(q,a_1,\ldots,a_7)=1\). Put
+\[
+ F_t=\{x:a\cdot x=t\bmod q\},\qquad
+ \CC_t=\CC\cap\operatorname{span}\{\ket x:x\in F_t\},\qquad
+ d_t=\dim\CC_t .
+\]
+Since the unitary commutes with \(P\), the spaces \(\CC_t\) decompose
+the code, so \(\sum_t d_t=25\). A change of common phase merely relabels
+the eigenvalues. No simplicity of the global eigenvalues is assumed.
+
+\begin{lemma}[Layer capacities]\label{lem:capacity}
+For every \(t\), \(2d_t\le |F_t|\); if any site is inactive then
+\(4d_t\le |F_t|\). For each active \(i\),
+\begin{equation}\label{eq:edges}
+ d_t+d_{t+a_i}\le
+ \#\{x\in F_t:x_i=0\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The two conditional images of \(\CC_t\) after erasure have dimension
+\(d_t\) each. Reinserting the bit gives two orthogonal subspaces of
+the original layer. At an inactive site both images already lie in
+the same remaining layer, of size \(|F_t|/2\), and are orthogonal by
+\eqref{eq:erase}. At an active site take the bit-zero image of
+\(\CC_t\) and the bit-one image of \(\CC_{t+a_i}\). They are orthogonal
+in the same remaining charge-\(t\) layer.
+\end{proof}
+
+\subsection{Finiteness and faithfulness}
+
+\begin{lemma}\label{lem:finite}
+The physical group \(G\) is finite.
+\end{lemma}
+\begin{proof}
+We give a compactness version of the infinitesimal argument in
+\cite{Tiwari}. Conjugation of \(P\) is a continuous, phase-independent
+action, so \(G\) is closed in the compact group \(\PU(2)^7\). If it
+were infinite, there would be nonidentity elements tending to the
+identity, by taking quotients along a convergent subsequence.
+Choose representatives near the identity with traceless Hermitian
+local logarithms tending to zero. Their products are \(e^{iH_n}\)
+where \(H_n\) is the sum of the local logarithms placed on their
+respective sites. These traceless summands are mutually orthogonal
+in Hilbert--Schmidt inner product, so \(H_n\ne0\).
+
+Pass to a limit \(H\) of a subsequence of
+\(H_n/\norm{H_n}_{\rm F}\). Expanding
+\([e^{iH_n},P]=0\) to first order shows \([H,P]=0\).
+Detection makes the compression of \(H\) scalar, so all 25 dimensions
+lie in a single energy layer of a nonzero sum of one-site observables.
+Diagonalize locally, with positive coefficients on all active bits.
+If a coefficient is zero, erase that site in a marginal eigenbasis.
+Both conditional images lie in a single six-bit energy layer, of
+size at most 32 by pairing strings across one active bit. This cannot
+contain 50 orthogonal dimensions. If all coefficients are nonzero,
+reinsert the two images from one erasure. The energy layer contains
+at least 50 dimensions, whereas subsets of equal positive-weight sum
+form an antichain. A subset of size \(j\) lies on the fraction
+\(1/\binom7j\) of maximal chains, and each chain meets the antichain
+at most once. The layer has size at most \(\binom73=35\), again a
+contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:faith}
+Restriction to the code is projectively faithful. No nonidentity
+symmetry acts on just one site.
+\end{lemma}
+\begin{proof}
+A nontrivial finite kernel contains an element of prime order \(p\).
+It would put the whole code in one layer. If a site is inactive, erase
+it: pairing strings across an active bit again bounds the remaining
+layer by 32, below 50. Suppose all sites are active.
+
+For \(p\) odd, if two exponents \(a,b\) are not equal up to sign then
+\(0,a,b,a+b\) are pairwise distinct modulo \(p\). Fixing the other
+five bits leaves at most one choice, giving at most 32 strings in the
+layer. Otherwise reflect bits and replace the element by a generating
+power to make all exponents 1. The largest layer
+\(\max_t\sum_{j\equiv t\bmod p}\binom7j\) has size 43 for \(p=3\)
+and 35 for \(p\ge5\). All these sizes are below 50.
+
+For \(p=2\), reflect one bit if needed to obtain the even-parity layer.
+On this layer \(7-2|x|\) has eigenvalues \(7,3,-1,-5\) with
+multiplicities \(1,21,35,7\). Its compression scalar has modulus at
+most \(\sqrt{35/59}<1\) by \eqref{eq:means}. Subtracting the scalar
+preserves the inertia. Projection of a zero-compression subspace
+to the positive space must be injective, bounding its dimension by 22,
+as in the fixed-Pauli obstruction of \cite{Tiwari}. This is impossible.
+A one-site symmetry would itself have scalar compression by detection,
+and would belong to the kernel.
+\end{proof}
+
+\subsection{A determinant cutoff}
+
+\begin{lemma}\label{lem:cut}
+If a symmetry has prime-power order \(q=p^r\) and support \(h\), then
+\begin{equation}\label{eq:cut}
+ q^2\,4^{h+1}\le (h+2)^{h+2}.
+\end{equation}
+In particular \(q\le76\), and an odd prime order is at most 73.
+\end{lemma}
+\begin{proof}
+There are two occupied charges whose difference is a unit modulo
+\(q\): otherwise all occupied charges would be equal modulo \(p\),
+and the power \(q/p\) would act scalarly, contrary to
+Lemma~\ref{lem:faith}. Project the two string layers to their active
+bits, obtaining sets \(A,B\subseteq\{0,1\}^h\). Their convex hulls
+meet. Indeed a unit code vector in either sector yields, by taking
+squared amplitudes, the same vector of bit means. This uses only first
+moments, as in \cite[Lemma III.6]{He}.
+
+Fix anchors \(x\in A,\ y\in B\). The difference \(x-y\) is in the
+real span of the within-set differences \(v-x,\ w-y\) for \(v\in A\)
+and \(w\in B\). Choose \(d\) independent such columns spanning that
+space and \(d\) coordinate rows yielding a nonsingular minor \(M_0\).
+The anchors have distinct charges, so \(d\ge1\). Cramer's rule on the
+chosen rows expresses \(\det(M_0)(x-y)\) as an integer combination of
+the full columns: the coefficients on the projected rows are unique.
+Dot with \(a\) modulo \(q\). Each column has zero charge and \(x-y\)
+has unit charge, so \(q\mid\det M_0\).
+
+Take the two anchors and the \(d\) selected points on the chosen
+coordinates, append a bit distinguishing their sets, and form a square
+matrix of their rows with a final column of ones. Subtracting the
+appropriate anchor within each set shows that its determinant has
+magnitude \(|\det M_0|\). Changing the first \(d+1\) binary columns to
+sign columns multiplies this by \(2^{d+1}\). Hadamard's inequality gives
+\[
+ q^2\le\frac{(d+2)^{d+2}}{4^{d+1}}
+ \le\frac{(h+2)^{h+2}}{4^{h+1}}
+ \le\frac{9^9}{4^8}.
+\]
+The middle bound increases with integer \(d\ge1\) by taking consecutive
+ratios. The last fraction lies strictly between \(76^2\) and \(77^2\).
+\end{proof}
+
+This elementary cutoff is intentionally loose. It concerns the actual
+prime-power order, using faithfulness and two sectors. We will not
+apply \eqref{eq:cut} to the composite order 12.
+
+\section{Exact enumeration of the possible orders}\label{sec:sieve}
+
+\subsection{Necessary intervals for scalar compression}
+
+For a real vector \(b\) consider the diagonal sum
+\(H_b(x)=\sum_i b_i(2x_i-1)\). Its compression to any occupied
+sector is the same scalar \(b\cdot c\). If the ordered eigenvalues
+on the entire layer \(F_t\) are
+\(\lambda_1\le\cdots\le\lambda_N\), then
+\begin{equation}\label{eq:quantile}
+ \lambda_{d_t}\le b\cdot c\le\lambda_{N-d_t+1}
+ \qquad(d_t>0).
+\end{equation}
+For the lower inequality, the \(d_t\)-space intersects the span of
+the last \(N-d_t+1\) eigenvectors nontrivially. The upper inequality
+follows by reversing the order. Both endpoints are allowed.
+
+We use \eqref{eq:quantile} in three ways. The details specify a finite
+enumeration using only integers; the executable is
+\file{verify_orders.cpp}.
+
+\paragraph{Tuples and powers.}
+For \(q\) an odd prime, 9 or 16, enumerate \(1\le h\le7\) subject
+to \eqref{eq:cut}. At least one exponent is a unit, since \(q\) is
+a prime power and the order is exact. A generating power can make it
+1. A bit reflection negates an exponent up to a common phase; sorting
+the active sites is a relabeling. Thus enumerate
+\begin{equation}\label{eq:tuples}
+ 1=a_1\le a_2\le\cdots\le a_h\le\lfloor q/2\rfloor,\qquad
+ a_i=0\ (i>h).
+\end{equation}
+There are \(\binom{\lfloor q/2\rfloor+h-2}{h-1}\) such tuples for a
+fixed admissible \(h\). This normalization need not be unique.
+For each unit \(u\) with \(1\le u\le q/2\), form \(b_i\) as the least
+absolute residue of \(ua_i\), taken nonnegative. This is the symmetry
+in a reflected basis with the same support. The omitted units give
+the same tuples up to simultaneous sign. The tests in each basis are
+necessary independently; they need not use a common numerical vector
+of reflected means.
+
+\paragraph{First test: interval overlap.}
+Put \(B_0=\sum b_i\) and count the uncentered weights \(k=b\cdot x\)
+by the coefficients of
+\[
+ 2^{7-h}\prod_{i=1}^h(1+z^{b_i}).
+\]
+For each residue \(t\), let the repeated weights in that residue be
+\(k_1\le\cdots\le k_N\). For \(j=1,\ldots,\lfloor N/\eta\rfloor\),
+where \(\eta=2\) for \(h=7\) and 4 otherwise, enter the interval
+\([k_j,k_{N-j+1}]\). By Lemma~\ref{lem:capacity} and
+\eqref{eq:quantile} a common point must lie in at least 25 intervals:
+each sector of rank \(d_t\) contributes the first \(d_t\) nested
+intervals. At an integer \(k\) impose additionally
+\[
+ 59(2k-B_0)^2\le5\sum_i b_i^2
+\]
+by \eqref{eq:means}. Between consecutive integers ignore this extra
+condition, which can only weaken the test. Intervals have integral
+endpoints; a difference array with events \(+1\) at \(2k_j\) and
+\(-1\) at \(2k_{N-j+1}+1\) tests both endpoints and all intervening
+open intervals. A tuple must pass for every unit power. Only then
+identify duplicates by the lexicographically least sorted tuple among
+the powers with reflections.
+
+\paragraph{Second test: rank profiles.}
+Return to the representative \(a\). Use every integral
+\(b\in[-2,2]^7\) with \(1\le\norm b^2\le11\). Then
+\(|b\cdot c|\le\sqrt{55/59}<1\). By integrality and
+\eqref{eq:quantile}, both closed sign halfspaces of \(H_b\) in \(F_t\)
+contain at least \(d_t\) vertices. Take the minimum of these bounds and
+the layer capacity as \(u_t\). Enumerate integer \(0\le d_t\le u_t\)
+of sum 25 satisfying \eqref{eq:edges}. Explicitly, with \(L\) units of
+rank left, try every integer in
+\[
+ \max\left(0,L-\sum_{v>t}u_v\right)
+ \ \le d_t\le\ \min(u_t,L).
+\]
+Testing the edge upper bounds with unassigned entries set to zero is
+safe because all ranks are nonnegative.
+
+\paragraph{Third test: common means.}
+Use integral \(b_i\in[-3,3]\) on active sites and zero elsewhere.
+Group sites with the same positive \(a_i\) into classes \(g\) of size
+\(m_g\). Permuting \(b\) inside a class preserves each layer spectrum.
+Average the \emph{linear inequalities} \eqref{eq:quantile} over these
+permutations. This requires no invariant code. For \(s_g=\sum_{i\in g}b_i\)
+the averaged middle term is \(\sum_g s_g\bar c_g\), where
+\(\bar c_g=m_g^{-1}\sum_{i\in g}c_i\). Hence it suffices to sort
+\(b\) in each class, and all choices giving the same vector of sums
+must share the same middle term. Intersect the intervals over those
+choices and the occupied layers. If the intersection is \([l,u]\)
+with \(l\le u\), a necessary condition is
+\begin{equation}\label{eq:groupnorm}
+ 59\max(0,l,-u)^2\le 5\sum_g\frac{s_g^2}{m_g}
+\end{equation}
+by Cauchy--Schwarz and \eqref{eq:means}. Multiply by 420 to clear all
+denominators. Empty intersections fail.
+
+\begin{certificate}[Order sieve]\label{cert:sieve}
+For odd primes through 73 and for 9 and 16, the tests above leave only
+order three, with supports \(4,6,7\). A separate test for order 12,
+under the power restrictions proved below, leaves no profile.
+\end{certificate}
+\begin{proof}[Verification]
+The enumeration of \eqref{eq:tuples} and the three tests give
+Table~\ref{tab:sieve}. In the order-three row, the final counts at
+supports \(4,6,7\) are \(10,28,16\), respectively. The order-12 row
+is conditional and is used only after Lemma~\ref{lem:four}.
+All subset-sum arrays are bounded by \(7\cdot36=252\) in weight and
+128 in multiplicity. The determinant and cleared interval comparisons
+are implemented with 64-bit integer products. The last column counts
+surviving profiles of dimensions, not codes.
+\end{proof}
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Order & Tuples & Interval pass & Classes & Profiles & Final\\
+\midrule
+3 & 5 & 3 & 3 & 54 & 54\\
+5 & 22 & 7 & 4 & 302 & 0\\
+7 & 64 & 17 & 7 & 1 & 0\\
+9 & 175 & 40 & 19 & 9 & 0\\
+11 & 406 & 34 & 8 & 0 & 0\\
+13 & 840 & 38 & 8 & 0 & 0\\
+16 & 2,508 & 717 & 404 & 0 & 0\\
+17 & 2,508 & 6 & 1 & 0 & 0\\
+Primes 19--73 & 15,786,200 & 0 & 0 & 0 & 0\\
+12 (conditional) & 233 & 91 & 65 & 0 & 0\\
+\midrule
+Total & 15,792,961 & 953 & 519 & 366 & 54\\
+\bottomrule
+\end{tabular}
+\caption{Finite order sieve. Classes identify reflected, sorted unit
+powers after interval testing. Profiles are counted before the
+common-mean test; the final column counts those remaining after it.}
+\label{tab:sieve}
+\end{table}
+
+\subsection{The four-site exception}
+
+\begin{lemma}\label{lem:four}
+An element of order three cannot have support four.
+\end{lemma}
+\begin{proof}
+Reflect the four active bits so that charge is their weight modulo
+three. Let \(s\) be the common mean active weight. Then
+\(|s-2|\le\sqrt{5/59}<1\) by \eqref{eq:means}. Denote the ranks of
+the layers of weights \(\{0,3\},\{1,4\},\{2\}\) by \(d,e,f\).
+For an active string \(v\) write \(A_v\) for the corresponding
+component of the encoder on its sector, mapping into the eight
+dimensions of the three inactive qubits.
+
+The weight compression and the isometry equation give
+\begin{equation}\label{eq:ab}
+ A_{0000}^\dagger A_{0000}=\alpha I_d,\quad
+ A_{1111}^\dagger A_{1111}=\beta I_e,\quad
+ \alpha=1-s/3,\quad \beta=(s-1)/3 .
+\end{equation}
+Indeed every other weight in the first sector is 3, and every other
+weight in the second is 1. Both scalars are positive and their sum
+is \(2/3\). Thus \(d,e\le8\), while an inactive erasure gives
+\(4f\le\binom42\,8=48\). In particular \(d+e\ge13\) and \(d,e\ge5\).
+
+Consider the first extreme map and its range projection
+\(H=A_{0000}A_{0000}^\dagger/\alpha\), of rank \(d\). On one inactive
+site let \(p,1-p\) be the marginal eigenvalues. Restrict the two
+isometries of \eqref{eq:erase} to the first sector. Their range
+projections sum to at most the identity. Compress the sum to active
+string \(0000\), leaving the other two inactive qubits. In block
+notation this gives
+\[
+ \alpha\left(\frac{H_{00}}p+\frac{H_{11}}{1-p}\right)\preceq I_4.
+\]
+Set \(x=\Tr H_{00}\); then \(x,d-x\le4\). Taking traces yields
+\begin{equation}\label{eq:trace}
+ 4\ge \alpha\left(\frac{x}{p}+\frac{d-x}{1-p}\right)
+   \ge\alpha(\sqrt{x}+\sqrt{d-x})^2
+   \ge\alpha(2+\sqrt{d-4})^2.
+\end{equation}
+The middle step is Cauchy--Schwarz and the last follows by minimizing
+a concave sum of square roots at the endpoints of \([d-4,4]\).
+The same argument bounds \(\beta\) in terms of \(e\).
+
+If neither rank is 8, one is at least 7 and the other at least 6.
+Then
+\[
+ \alpha+\beta\le\frac4{(2+\sqrt3)^2}+
+                  \frac4{(2+\sqrt2)^2}
+ <\frac{400}{37^2}+\frac{100}{17^2}<\frac23 ,
+\]
+using \(\sqrt3>17/10\) and \(\sqrt2>7/5\).
+If a rank is 8, reflect all four bits if necessary so that \(d=8\).
+For a weight-three string missing bit \(j\), its squared Gram is
+\((s/3-p_j)I_d\), where \(p_j\) is the common probability of bit one
+at that active site. Indeed the weight-three maps together have
+squared Grams summing to \(sI_d/3\), and all except the specified one
+contribute to bit \(j\). Thus every component on this sector is zero
+or a scalar multiple of a square unitary. The maximally mixed state
+of the sector reduces to
+\(\sum_v A_vA_v^\dagger/8=I_8/8\) on the inactive sites.
+By the common one-site marginal condition, \(p=1/2\) for both sectors.
+The first inequality of \eqref{eq:trace} now implies
+\[
+ \alpha+\beta\le 2/d+2/e\le 2/8+2/5=13/20<2/3 .
+\]
+Both cases contradict \eqref{eq:ab}.
+\end{proof}
+
+\subsection{Order twelve and the finite group}
+
+By Certificate~\ref{cert:sieve} for \(q=3\) and Lemma~\ref{lem:four},
+an order-three element has support at least six. If \(U\) has order
+12, its fourth power has order three and its sixth power is an
+involution. At least six \(a_i\)'s are not divisible by three, and at
+least two are odd by Lemma~\ref{lem:faith}. Since \(6+2>7\), at least
+one exponent is prime to 12. Thus \eqref{eq:tuples} is legitimate for
+12 as well. Enumerate \emph{all} supports without the determinant
+cutoff and retain the tuples satisfying these two restrictions. This
+gives the 233 tuples in the conditional row of Table~\ref{tab:sieve},
+so order 12 is impossible.
+
+\begin{proof}[Proof of Theorem~\ref{th:symmetry}]
+Lemmas~\ref{lem:finite} and \ref{lem:faith} give finiteness and
+faithfulness. Taking powers and using Lemma~\ref{lem:cut} and the
+sieve excludes every prime divisor other than 2 or 3, and divisibility
+by \(9,16,12\). This leaves the asserted orders.
+
+Let \(T_3\) be a Sylow \(3\)-subgroup of \(G\). A nontrivial projection
+of \(T_3\) into \(\PU(2)\simeq\SO(3)\) is a finite \(3\)-group, so it
+contains a central element of order three. Its centralizer in
+\(\SO(3)\) consists of rotations about the fixed axis: reversing the
+axis would invert the nontrivial rotation. Thus the projection is
+cyclic, and has order at most three because no element of \(T_3\)
+has order nine or higher. It follows that \(T_3\) embeds in
+\(\F_3^7\), with support equal to Hamming weight. Two independent
+vectors would span a plane whose eight nonzero vectors contribute at
+least \(8\cdot6=48\) nonzero entries. Each coordinate functional on
+the plane is nonzero on at most six vectors, giving at most
+\(7\cdot6=42\). Hence \(|T_3|\le3\).
+
+By Cauchy's theorem \(|G|=2^a3^b\) with \(b\le1\), so solvability
+also follows without the full Burnside theorem. A Sylow \(2\)-subgroup
+has index 1 or 3. The kernel of the action on its cosets lies in
+that \(2\)-subgroup and is solvable, while the image is a subgroup of
+the solvable symmetric group on at most three letters.
+\end{proof}
+
+\section{What remains open}
+
+The scalar truncations tested here attain the known upper integer in
+\eqref{eq:open}. In particular, a refutation at \(K=25\) in either
+specified system would have to exceed the corresponding degree budget.
+Equation~\eqref{eq:counter} illustrates a stronger test that removes
+one projector solution but leaves another. The symmetry theorem
+restricts genuine solutions, including non-pure ones, but permits a
+trivial stabilizer. It therefore gives no general reduction to a
+symmetric ansatz. The existence of a dimension-25 code remains open.
+
+\appendix
+\section{Data and reproduction}\label{app:replay}
+
+The accompanying archive \file{a49-sos-barrier-symmetry} contains the
+compressed integer data and two verification paths. From its root,
+run \texttt{bash verify\_all.sh} with Bash, Python 3.10 or newer and a
+C++17 compiler. No solver, network access, third-party Python module
+or TeX installation is required for verification. The script checks
+the SHA-256 manifest, replays the four-copy tests, checks the rejection
+of the first witness, replays the dual, enumerates the symmetry orders
+and runs the independent implementation. The finite computations are
+integer and rational replays; they are not a proof-assistant
+formalization.
+
+\paragraph{Primal files.}
+In \file{quartic.json.gz} and \file{logical-eight.json.gz} the JSON
+field \file{moments} maps seven hexadecimal digits, each from
+\(\mathtt{0}\) through \(\mathtt{d}\), to integer contractions.
+The first file has \(N=7560000000000000000\); the second is the
+dimension-25 witness used in the theorem. Both use the order of
+Section~\ref{sec:tensors}. All lower moments are obtained by padding;
+the encoding moments require no additional data beyond
+\eqref{eq:wg}. The negative-control check locates a negative pivot
+in the \(2+0\) family at \((a,b,c,d,e,h)=(4,0,3,0,0,0)\).
+
+As a check on the contraction convention, let \(w_j=4\cdot10^{11}\LL(A_j)\)
+for the final witness. A word with \(j\) letters 1 and \(7-j\) letters
+0 gives \(\LL(A_j)/\binom7j\) after normalization. The resulting
+integers are
+\[
+\begin{aligned}
+ (w_0,w_1,w_2,w_3)&=(400000000000,0,2105867673,3376316395),\\
+ (w_4,w_5,w_6,w_7)&=(25261330280,34045304283,616090796649,967120384720).
+\end{aligned}
+\]
+They give \(\sum_j\LL(A_j)=128/25\) and
+\(\LL(S)=9728997301/100000000000\).
+
+\paragraph{Dual file.}
+In \file{general-26.json.gz} the field \file{eqs} contains pairs of
+integer-letter words and multipliers for \eqref{eq:relation}. Each
+entry of \file{blocks} contains a shape, basis labels and the lower
+triangle of \(Y_\nu\) in row order. A shape
+\(((u,v),(w,x,y),h)\) lists row lengths and the spin-two count; the
+column counts of \eqref{eq:shape} are
+\((u-v,v,w-x,x-y,y,h)\). Omit zero-count groups. In each remaining
+group, a zero-based index selects in lexicographic order a multiset
+of column labels of the specified cardinality. A column label is an
+increasing subset of the multiplicity indices, of size the column
+length, also in lexicographic order. These conventions and
+\eqref{eq:dualforms} determine every compression.
+
+\paragraph{Discovery versus verification.}
+Numerical SDPs suggested candidate contractions and dual multipliers.
+For the primal, free coordinates were rounded and the dependent
+coordinates recovered by exact linear elimination; separation against
+additional forms, including \eqref{eq:variance}, guided the search
+for the final ray. For the dual, rescaling and rounding left the small
+integer residual in \eqref{eq:dual}. The distributed data are the
+inputs to exact verification, not floating-point iterates or a recipe
+that requires reproducing the optimization.
+
+\paragraph{Small exact controls.}
+For convenience, an explicit Pauli description of the rank-24
+construction is as follows. For a five-letter string \(u\) let
+\(s(u)=-1\) if its first letter is \(Y\), and \(s(u)=1\) otherwise.
+Use the five words and coefficients
+\[
+ (IZYYZ,1),\quad(IXZZX,1),\quad(IYXXY,-1),\quad
+ (ZXYYX,2),\quad(ZZZZZ,-2).
+\]
+For each pair \((w,c)\) take the \emph{distinct} cyclic rotations
+\(u\) of \(w\) and add \(c\,s(u)\) times the Pauli string
+\(u_1u_2u_3u_4u_5u_1u_1\) to \(3I\). The resulting 22-term
+matrix \(A\) satisfies \(A^2=16A,\ AEA=0\) for all \(E\in\EE\);
+the independent verifier multiplies the strings using the Pauli
+table. Thus \(A/16\) is a pure projector of trace 24.
+
+For a deliberately non-pure control take the four-qubit span of
+\((\ket{x}+\ket{\bar x})/\sqrt2\) for even strings modulo bitwise
+complementation, and append \(\ket{000}\). A bit flip on the first
+four sites changes parity, and a phase flip gives a difference of
+the two terms. The last three \(Z\)'s compress to \(+I\).
+The separate verifier evaluates raw logical-index identities on
+this rank-four projector and on the dimension-25 tensor, including
+degree-six multipliers. It also checks a Gram on 44 real-coordinate
+monomials and 128 seeded quartic squares. These regression tests
+supplement, and do not replace, the complete positivity reduction.
+
+\begingroup
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint and this certificate archive."
+type: software
+title: "Sharp scalar sum-of-squares bounds and local symmetries for seven-qubit error detection"
+version: "1.0.0"
+authors:
+  - family-names: Xiang
+    given-names: Chucheng
+    email: xcc2020@mail.ustc.edu.cn
+    orcid: "https://orcid.org/0009-0000-3310-5528"
+license: MIT
+abstract: >-
+  Exact rational witnesses and integer verifiers for two scalar
+  sum-of-squares truncations for seven-qubit error detection, together
+  with a finite sieve for local product symmetries conditional on a
+  dimension-25 code. The existence of such a code is not decided.
+keywords:
+  - quantum error detection
+  - sum of squares
+  - exact certificates
+  - local unitary symmetries
