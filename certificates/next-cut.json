@@ -1,0 +1,13 @@
+{
+  "requires": "all",
+  "reason": "Out-of-layer regression: the omitted impure word bAQ = R_b S_a Q and the retained word bAB = R_b S_a S_b. Their 2x2 Gram and the squared norm of 2 bAQ+bAB must be nonnegative for every genuine projector. The first word vanishes identically on pure codes.",
+  "matrices": {
+    "impure-mixed-two-rows": [
+      [{"AAbPb": "1"}],
+      [{"AAbPab": "1"}, {"AABaaB": "1"}]
+    ]
+  },
+  "linear": {
+    "impure-omitted-norm": {"AAbPb": "4", "AAbPab": "4", "AABaaB": "1"}
+  }
+}

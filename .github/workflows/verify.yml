@@ -9,12 +9,42 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  verify-v1-and-symmetry:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Replay integer certificates and test controls
-        run: bash verify_all.sh
+      - name: Replay v1 certificates and v2 symmetry/variance checks (stdlib only)
+        run: bash verify_all.sh --stdlib-only
+
+  verify-v2-coupled-pure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact arithmetic dependencies
+        run: python3 -m pip install --no-cache-dir numpy scipy python-flint
+      - name: Replay coupled degree-6 pure barrier and K=26 dual
+        run: python3 -B src/standalone.py --only pure
+
+  verify-v2-coupled-bias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact arithmetic dependencies
+        run: python3 -m pip install --no-cache-dir numpy scipy python-flint
+      - name: Replay coupled degree-6 biased barrier and non-saturation control
+        run: python3 -B src/standalone.py --only bias
