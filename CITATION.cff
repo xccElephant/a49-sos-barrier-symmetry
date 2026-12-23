@@ -4,6 +4,23 @@ type: software
 title: "Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection"
 version: "2.0.0"
 date-released: "2026-12-19"
+doi: "10.5281/zenodo.25573058"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25572954"
+    description: "Zenodo Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25573058"
+    description: "Zenodo v2.0.0 Version DOI"
+  - type: doi
+    value: "10.5281/zenodo.25572955"
+    description: "Zenodo v1.0.0 Version DOI"
+  - type: url
+    value: "https://aixiv.online/abs/2612.07093"
+    description: "aiXiv:2612.07093 preprint"
+  - type: url
+    value: "https://hexagonmath.org/2612.03946v2"
+    description: "hexagon:2612.03946v2 preprint"
 authors:
   - family-names: Xiang
     given-names: Chucheng

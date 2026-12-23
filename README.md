@@ -1,8 +1,11 @@
 # Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25572954.svg)](https://doi.org/10.5281/zenodo.25572954)
+
 **Chucheng Xiang** · [Email](mailto:xcc2020@mail.ustc.edu.cn) · [ORCID 0009-0000-3310-5528](https://orcid.org/0009-0000-3310-5528)
 
-[Preprint (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [References](paper/references.bib) · [Changelog](CHANGELOG.md) · [Citation](CITATION.cff) · [SHA-256 manifest](SHA256SUMS)
+[Preprint (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [References](paper/references.bib) · [Changelog](CHANGELOG.md) · [Citation](CITATION.cff) · [SHA-256 manifest](SHA256SUMS)  
+**Zenodo DOI:** Concept [`10.5281/zenodo.25572954`](https://doi.org/10.5281/zenodo.25572954) (all versions) · `v2.0.0`: [`10.5281/zenodo.25573058`](https://doi.org/10.5281/zenodo.25573058) · `v1.0.0`: [`10.5281/zenodo.25572955`](https://doi.org/10.5281/zenodo.25572955) · [aiXiv:2612.07093](https://aixiv.online/abs/2612.07093) · [hexagon:2612.03946v2](https://hexagonmath.org/2612.03946v2)
 
 [Open Quantum Problem A49](https://openquantumproblems.com/p/A49) asks for the largest dimension of a seven-qubit subspace detecting all single-qubit errors. The true maximum is **24 or 25**. Version 2.0.0 consolidates and extends version 1.0.0 (`aiXiv:2612.07093`, `hexagon:2612.03946v1`): it establishes sharp scalar sum-of-squares (SOS) cutoffs, classifies local unitary product symmetries into the physical Clifford hierarchy, and provides exact rational dimension-25 witnesses for coupled degree-six site-resolved, repeated-axis, impure erasure-complement, and dynamic spectral-gap semidefinite relaxations—together with an explicit active degree-six non-saturation cut on the biased chord. **It neither constructs nor excludes a dimension-25 code.**
 
@@ -109,14 +112,16 @@ printf 'Rebuilt paper: %s/main.pdf\n' "$build"
 
 ## Citation and license
 
-Chucheng Xiang. *Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection*. Preprint and certificate archive, version 2.0.0, 2026.
+Chucheng Xiang. *Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection*. Preprint and certificate archive, version 2.0.0, 2026. DOI: [`10.5281/zenodo.25573058`](https://doi.org/10.5281/zenodo.25573058) (Concept DOI: [`10.5281/zenodo.25572954`](https://doi.org/10.5281/zenodo.25572954); `v1.0.0`: [`10.5281/zenodo.25572955`](https://doi.org/10.5281/zenodo.25572955)).
 
 ```bibtex
 @misc{XiangSevenQubitSOS2026v2,
   author = {Xiang, Chucheng},
   title = {Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection},
   year = {2026},
-  note = {Preprint and certificate archive, version 2.0.0}
+  doi = {10.5281/zenodo.25573058},
+  url = {https://doi.org/10.5281/zenodo.25573058},
+  note = {Preprint and certificate archive, version 2.0.0; Concept DOI 10.5281/zenodo.25572954; aiXiv:2612.07093; hexagon:2612.03946v2}
 }
 ```
 
