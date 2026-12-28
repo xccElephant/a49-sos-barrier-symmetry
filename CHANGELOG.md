@@ -2,6 +2,18 @@
 
 All notable changes to `a49-sos-barrier-symmetry` are documented here.
 
+## [2.1.0] — 2026-12-27
+
+Mathematical proof refinements and verifier hardening over `v2.0.0`. All certificate payloads (`certificates/*`) are unchanged.
+
+### Fixed — Manuscript (`paper/main.tex`, `paper/main.pdf`)
+- **Theorem 5 (Universal impure erasure-complement projection):** Clarified the exact conditional-expectation definition `\EE_i(X) = \frac14 \sum_\mu \sigma_{i\mu} X \sigma_{i\mu} = \frac12 I_i \otimes \Tr_i(X)`, corrected the proof prefactor (`\EE_i(P) = \frac12 I_i \otimes \Tr_i(P)` rather than `2\EE_i(P)`), stated `r_i < 1` as the general hypothesis with `r_i \le 5/59` explicitly noted as an assumption or automatic `K = 25` consequence via `(2.3)`, and fixed the Cauchy--Schwarz rank bound to `\rank(\EE_j\Pi_i) \le 4(128 - 4K)` yielding `(128 - 4K)^2 / (4(128 - 4K)) = 32 - K`.
+- **Proposition 10.2 (Admissible `p_3` interval and forbidden spectral gap):** Replaced the overbroad equivalence on `[0, \sqrt{q}]` with the one-way implication `h_z(x) \le 0 => F(x) \ge z` (and equivalence on `{x \in [0, \sqrt{q}] : x^3 \le z}`, which contains `\spec(PQP|_{\ran P})`), restricted the unique stationary point `\sqrt{q/2}` of `F'(x)` to the open interval `(0, \sqrt{q})` (noting `F'(0) = 0`), and stated the exact multiset spectrum of `W = (P + Q - I)^2` on `\C^{128}` as `{1}^{78}` together with two copies of `\spec(PQP|_{\ran P})`.
+
+### Changed — Verifiers & Metadata
+- **Unconditional verifier checks (`src/standalone.py`):** Replaced all 124 Python `assert` statements with unconditional `_require()` checks (`0` `ast.Assert` nodes across all `src/*.py` verifiers), removed the `__debug__` guard, added the explicit `u^2 < q/2 < l^2` check in `physical_center()`, and updated `verify_all.sh`, `.github/workflows/verify.yml`, and `README.md` so all verifiers run identically under `python3 -I`, `python3 -O`, and `python3 -I -O`.
+- **Metadata & checksums:** Bumped `paper/main.tex`, `README.md`, `CITATION.cff`, `verify_all.sh`, and `src/verify_symmetry_v2.py` to `v2.1.0`, rebuilt `paper/main.pdf` cleanly with zero warnings and zero overfull/underfull `\hbox` messages, and refreshed `SHA256SUMS`.
+
 ## [2.0.0] — 2026-12-19
 
 Major self-contained expansion of `v1.0.0` (`aiXiv:2612.07093`, `hexagon:2612.03946v1`). Open Quantum Problem A49 (`K = 24` vs `K = 25`) remains open.

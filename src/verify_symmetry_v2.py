@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact stdlib-only verifier for the v2.0.0 local-symmetry theorems,
+"""Exact stdlib-only verifier for the v2.1.0 local-symmetry theorems,
 single-orbit weight-mass factorization, and certificate parity checks.
 
 Verifies:
@@ -453,4 +453,4 @@ if __name__ == "__main__":
     verify_order8_and_joint8()
     verify_single_orbit_variances()
     verify_certificate_parity_and_next_cut()
-    print("PASS: all v2.0.0 symmetry, variance, and parity checks succeeded.")
+    print("PASS: all v2.1.0 symmetry, variance, and parity checks succeeded.")

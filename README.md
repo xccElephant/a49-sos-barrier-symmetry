@@ -7,7 +7,7 @@
 [Preprint (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex) · [References](paper/references.bib) · [Changelog](CHANGELOG.md) · [Citation](CITATION.cff) · [SHA-256 manifest](SHA256SUMS)  
 **Zenodo DOI:** Concept [`10.5281/zenodo.25572954`](https://doi.org/10.5281/zenodo.25572954) (all versions) · `v2.0.0`: [`10.5281/zenodo.25573058`](https://doi.org/10.5281/zenodo.25573058) · `v1.0.0`: [`10.5281/zenodo.25572955`](https://doi.org/10.5281/zenodo.25572955) · [aiXiv:2612.07093](https://aixiv.online/abs/2612.07093) · [hexagon:2612.03946v2](https://hexagonmath.org/2612.03946v2)
 
-[Open Quantum Problem A49](https://openquantumproblems.com/p/A49) asks for the largest dimension of a seven-qubit subspace detecting all single-qubit errors. The true maximum is **24 or 25**. Version 2.0.0 consolidates and extends version 1.0.0 (`aiXiv:2612.07093`, `hexagon:2612.03946v1`): it establishes sharp scalar sum-of-squares (SOS) cutoffs, classifies local unitary product symmetries into the physical Clifford hierarchy, and provides exact rational dimension-25 witnesses for coupled degree-six site-resolved, repeated-axis, impure erasure-complement, and dynamic spectral-gap semidefinite relaxations—together with an explicit active degree-six non-saturation cut on the biased chord. **It neither constructs nor excludes a dimension-25 code.**
+[Open Quantum Problem A49](https://openquantumproblems.com/p/A49) asks for the largest dimension of a seven-qubit subspace detecting all single-qubit errors. The true maximum is **24 or 25**. Version 2.1.0 refines version 2.0.0 (`aiXiv:2612.07093`, `hexagon:2612.03946v2`), consolidating and extending version 1.0.0 (`hexagon:2612.03946v1`): it establishes sharp scalar sum-of-squares (SOS) cutoffs, classifies local unitary product symmetries into the physical Clifford hierarchy, and provides exact rational dimension-25 witnesses for coupled degree-six site-resolved, repeated-axis, impure erasure-complement, and dynamic spectral-gap semidefinite relaxations—together with an explicit active degree-six non-saturation cut on the biased chord. **It neither constructs nor excludes a dimension-25 code.**
 
 ## Main Results
 
@@ -69,11 +69,11 @@ g++ -std=c++17 -O3 -Wall -Wextra -Werror src/verify_orders_6_8.cpp -o /tmp/order
 python3 -I -B src/verify_symmetry_v2.py
 
 # Version 2 coupled site-resolved, repeated-frame, and spectral-gap verifier (numpy, scipy, python-flint)
-python3 -B src/standalone.py --only pure
-python3 -B src/standalone.py --only bias
+python3 -I -B src/standalone.py --only pure
+python3 -I -B src/standalone.py --only bias
 ```
 
-Never pass `-O` to Python when running `standalone.py` (assertions are required). The negative value printed by `standalone.py` on `out-of-hierarchy two-row test:` for the biased branch is the expected non-saturation control of Proposition 11.2.
+All Python verifiers use unconditional checks (zero `assert` statements) and run identically under `python3 -I`, `python3 -O`, and `python3 -I -O`. The negative value printed by `standalone.py` on `out-of-hierarchy two-row test:` for the biased branch is the expected non-saturation control of Proposition 11.2.
 
 ## Certificates and integrity
 
@@ -112,16 +112,16 @@ printf 'Rebuilt paper: %s/main.pdf\n' "$build"
 
 ## Citation and license
 
-Chucheng Xiang. *Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection*. Preprint and certificate archive, version 2.0.0, 2026. DOI: [`10.5281/zenodo.25573058`](https://doi.org/10.5281/zenodo.25573058) (Concept DOI: [`10.5281/zenodo.25572954`](https://doi.org/10.5281/zenodo.25572954); `v1.0.0`: [`10.5281/zenodo.25572955`](https://doi.org/10.5281/zenodo.25572955)).
+Chucheng Xiang. *Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection*. Preprint and certificate archive, version 2.1.0, 2026. Concept DOI: [`10.5281/zenodo.25572954`](https://doi.org/10.5281/zenodo.25572954) (previous version DOIs: `v2.0.0` [`10.5281/zenodo.25573058`](https://doi.org/10.5281/zenodo.25573058), `v1.0.0` [`10.5281/zenodo.25572955`](https://doi.org/10.5281/zenodo.25572955)).
 
 ```bibtex
 @misc{XiangSevenQubitSOS2026v2,
   author = {Xiang, Chucheng},
   title = {Sum-of-squares barriers, coupled degree-six relaxations, and Clifford-hierarchy local symmetries for seven-qubit error detection},
   year = {2026},
-  doi = {10.5281/zenodo.25573058},
-  url = {https://doi.org/10.5281/zenodo.25573058},
-  note = {Preprint and certificate archive, version 2.0.0; Concept DOI 10.5281/zenodo.25572954; aiXiv:2612.07093; hexagon:2612.03946v2}
+  doi = {10.5281/zenodo.25572954},
+  url = {https://doi.org/10.5281/zenodo.25572954},
+  note = {Preprint and certificate archive, version 2.1.0 (Concept DOI 10.5281/zenodo.25572954; v2.0.0 DOI 10.5281/zenodo.25573058; aiXiv:2612.07093; hexagon:2612.03946v2)}
 }
 ```
 

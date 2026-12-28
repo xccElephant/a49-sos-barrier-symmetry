@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Offline certificate replay for v2.0.0. Run from any directory; no build output in the tree.
+# Offline certificate replay for v2.1.0. Run from any directory; no build output in the tree.
 # Usage:
 #   bash verify_all.sh                # Full v1 + v2 suite (requires numpy, scipy, python-flint)
 #   bash verify_all.sh --stdlib-only  # All v1 checks + v2 order-6/8 symmetry, variance, and parity (stdlib only)
@@ -86,6 +86,6 @@ if [[ $stdlib_only -eq 1 ]]; then
 fi
 
 # v2 coupled site-resolved, repeated-frame, impure erasure, and spectral-gap exact replays
-python3 -B src/standalone.py --only pure
-python3 -B src/standalone.py --only bias
+python3 -I -B src/standalone.py --only pure
+python3 -I -B src/standalone.py --only bias
 printf '%s\n' 'PASS: all v1 and v2 exact replays and regression tests completed.'

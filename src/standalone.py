@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Read-only integer replay of the v2.0.0 coupled site-resolved, repeated-frame,
+"""Read-only integer replay of the v2.1.0 coupled site-resolved, repeated-frame,
 and spectral-gap certificates for Open Quantum Problem A49.
-Run: python3 -B standalone.py [--only pure|bias|anchors|negative]
+Run: python3 -I -B standalone.py [--only pure|bias|anchors|negative]
+All checks use unconditional _require() calls (zero `assert` statements), so
+runs are identical under `python3 -I`, `python3 -O`, and `python3 -I -O`.
 Requires numpy, scipy, and python-flint. No network, solver imports, or writes.
 """
 import sys,os
 sys.dont_write_bytecode=True
-if not __debug__: raise RuntimeError("Never disable assertions in a verifier.")
 for token in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS'):
     os.environ[token]='1'
+
+
+class VerificationError(AssertionError):
+    """Unconditional verification failure (immune to python3 -O)."""
+
+
+def _require(cond, msg="exact verification failed"):
+    if not cond:
+        raise VerificationError(msg)
 from pathlib import Path
 from types import SimpleNamespace
 from collections import Counter,defaultdict
@@ -642,7 +652,7 @@ class Low:
             for z in t:
                 a,b = phase[z]
                 x,y = x*a-y*b,x*b+y*a
-            assert not y and abs(x)==1
+            _require(not y and abs(x)==1)
             s = 5040//prod(factorial(m) for m in Counter(t).values())
             labels.append((t,s*x*e))
         u,v = zip(*labels)
@@ -663,7 +673,7 @@ class Low:
 
     @cache
     def trace(self,word):
-        assert len(word)<=4
+        _require(len(word)<=4)
         shifts = []
         v = np.ones(len(self.v),dtype=np.int64)
         w = word.ljust(4,'I')
@@ -739,7 +749,7 @@ def span(n,k):
                     b[p,q] = f
             v = sp.csr_matrix(b)
             A += (v@v.T).toarray()
-    assert flint.nmod_mat(A.tolist(),1000003).rank()==len(basis)
+    _require(flint.nmod_mat(A.tolist(),1000003).rank()==len(basis))
     return len(basis)
 
 @cache
@@ -780,11 +790,11 @@ def covariance(i,j):
     for a in ck.unit:
         r,s = chi[a]
         x,y = mul((r,-s),tab[a])
-        assert y==0
+        _require(y==0)
         ratio.append(x)
     for t,labels in ck.B.items():
-        assert tab[t]==tuple(sum(c*ratio[k]*chi[ck.unit[k]][r] for k,c in labels.items())
-                             for r in (0,1))
+        _require(tab[t]==tuple(sum(c*ratio[k]*chi[ck.unit[k]][r] for k,c in labels.items())
+                             for r in (0,1)))
     return np.array(ratio,dtype=np.int64)
 
 class Lower(Low):
@@ -911,7 +921,7 @@ def pair_set(t):
 def psd(N):
     """All acceptance paths are exact, including the Cholesky proposal."""
     A = flint.fmpz_mat(N)
-    assert A.transpose()==A
+    _require(A.transpose()==A)
     n = len(N)
     s = max(abs(x) for row in N for x in row)
     if not s:
@@ -939,7 +949,7 @@ def psd(N):
             if d*A==C*L*C.transpose() and min((-B).charpoly().coeffs())>=0:
                 return r
     coeffs = (-A).charpoly().coeffs()
-    assert min(coeffs)>=0
+    _require(min(coeffs)>=0)
     return n-next(i for i,z in enumerate(coeffs) if z)
 
 for j in range(7):
@@ -981,7 +991,7 @@ def _rains():
         def __init__(self):
             p = four.rains()  # 16 P
             zero = (0,)*7
-            assert 128*p[zero] == 24*16
+            _require(128*p[zero] == 24*16)
             for e in [zero]+[tuple(a*(j == i) for j in range(7)) for a in (1,2,3) for i in range(7)]:
                 y = defaultdict(int)
                 for u,r in p.items():
@@ -990,31 +1000,31 @@ def _rains():
                         w,h = pauli_product(v,z)
                         k = (g+h)%4
                         y[w,k%2] += r*s*(-1)**(k//2)
-                assert {w:z for w,z in y.items() if z} == ({(u,0):16*r for u,r in p.items()} if e == zero else {})
+                _require({w:z for w,z in y.items() if z} == ({(u,0):16*r for u,r in p.items()} if e == zero else {}))
             chars = {zero:(0,1)}
             for u in p:
                 if u not in chars:
                     fresh = len(chars)
                     for v,(j,g) in list(chars.items()):
                         w,h = pauli_product(v,u)
-                        assert h in (0,2)
+                        _require(h in (0,2))
                         chars[w] = (fresh+j,g*(-1)**(h//2))
             m = len(chars)
-            assert 128 % m == 0
+            _require(128 % m == 0)
             self.m = m
             signatures = Counter()
             for j in range(m):
                 a = {w:z*chars[w][1]*(-1)**((chars[w][0]&j).bit_count()) for w,z in p.items()}
-                assert all(sum(bool(t) for t in w) not in (1,2,3) for w in a)
+                _require(all(sum(bool(t) for t in w) not in (1,2,3) for w in a))
                 def ev(flip, i=None):
                     s = sum(v*(-1)**(flip*sum(bool(t) for t in w))
                             for w,v in a.items() if i is None or not w[i])
-                    assert s in ((0,16) if i is None else (0,4))
+                    _require(s in ((0,16) if i is None else (0,4)))
                     return s//16 if i is None else 1-s//4
                 h = tuple(sorted(ev(0,i)+2*ev(1,i) for i in range(7)))
                 signatures[ev(0),ev(1),h] += 1
             self.terms = signatures
-            assert self.trace('P') == F(24,128)
+            _require(self.trace('P') == F(24,128))
 
         @cache
         def trace(self, word):
@@ -1054,21 +1064,21 @@ def _rains():
                 gens.append(a)
                 for b,(i,s) in list(group.items()):
                     h,t = pauli_product(a,b)
-                    assert t in (0,2)
+                    _require(t in (0,2))
                     group[h] = step+i,s*(-1)**(t//2)
         N = len(group)
         V = np.empty((2,N),np.int64)
         for f,x in product((0,1),range(N)):
             val = sum(s*group[t][1]*(-1)**((group[t][0]&x).bit_count()+f*sum(bool(v) for v in t))
                       for t,s in p.items())
-            assert val in (0,16)
+            _require(val in (0,16))
             V[f,x] = val//16
         shift = np.zeros((7,4),np.int64)
         for i,j in product(range(7),range(4)):
             shift[i,j] = sum(1<<k for k,t in enumerate(gens) if j and t[i] and t[i]!=j)
         ind = np.arange(N)[None,None,:]^shift[:,:,None]
         R = 1-V[:,ind].sum(axis=2)
-        assert set(R.ravel())=={0,1} and np.array_equal(R[0],R[1])
+        _require(set(R.ravel())=={0,1} and np.array_equal(R[0],R[1]))
         return N,V,R,shift
 
     @cache
@@ -1100,7 +1110,7 @@ def _rains():
                 i = place[:,sites.index(site_name(c)),None,None]
                 z *= R[0,i,x]
             else:
-                assert c in DIRECTIONS
+                _require(c in DIRECTIONS)
                 a = c.lower()
                 i = place[:,sites.index(site_name(c)),None,None]
                 s = labels[None,:,dirsites.index(a),None]
@@ -1117,7 +1127,7 @@ def _rains():
                 else:
                     marked[a] = (f,x)
                 x = x^shift[i,s]
-        assert np.all(x==np.arange(N)) and len(marked)==k
+        _require(np.all(x==np.arange(N)) and len(marked)==k)
         return F(int(z.sum()),N*len(place)*5**k)
 
     class AxisRains(Rains):
@@ -1144,20 +1154,20 @@ def readfile(name):
 def anchor(name):
     a=readfile('anchors.json.gz')[name]
     b=b64decode(a['payload'])
-    assert sha256(b).hexdigest()==a['sha']
+    _require(sha256(b).hexdigest()==a['sha'])
     return json.loads(gzip.decompress(b) if a['gz'] else b)
 
 
 @cache
 def lowvalues(bias):
     data=anchor('bias' if bias else 'pure')
-    assert data['K']==25 and data['n']==7 and data['pure']!=bias
+    _require(data['K']==25 and data['n']==7 and data['pure']!=bias)
     vals={}
     for key,n in data['moments'].items():
         w=[int(c,16) for c in key]
-        assert len(w)==7 and max(w)<14 and type(n)==int
+        _require(len(w)==7 and max(w)<14 and type(n)==int)
         weights=[sum(bool(ck.unit[j][k]) for j in w) for k in range(4)]
-        assert not n or (sum(weights)%2==0 and (bias or 1 not in weights))
+        _require(not n or (sum(weights)%2==0 and (bias or 1 not in weights)))
         for p in permutations(range(4)):
             c=0
             s=n
@@ -1165,34 +1175,34 @@ def lowvalues(bias):
                 [(r,g)]=ck.B[tuple(ck.unit[j][k] for k in p)].items()
                 c+=ck.L[r]
                 s*=g
-            assert vals.setdefault(c,s)==s
-    assert vals[7]>0 and ck.kl(vals)==2220
-    assert ck.positive(vals)[0]==153
+            _require(vals.setdefault(c,s)==s)
+    _require(vals[7]>0 and ck.kl(vals)==2220)
+    _require(ck.positive(vals)[0]==153)
     for i,j in product(range(8),repeat=2):
         m=sum(comb(7,i)*comb(i,b)*comb(7-i,j-b)*vals.get(ck.encode(
               [0]*(7-i-j+b)+[1]*(i-b)+[6]*(j-b)+[11]*b),0)
               for b in range(max(0,i+j-7),min(i,j)+1))
-        assert m*vals[7]==comb(7,i)*comb(7,j)*vals.get(7+7*i,0)*vals.get(7+7*j,0)
+        _require(m*vals[7]==comb(7,i)*comb(7,j)*vals.get(7+7*i,0)*vals.get(7+7*j,0))
     if bias:
         for j in range(128):
             w=j.bit_count()
             t=j&1
             code=ck.encode([0]*(6-w+t)+[1]*(1-t)+[6]*(w-t)+[11]*t)
-            assert 7000*vals.get(code,0)==vals.get(7+7*w,0)
+            _require(7000*vals.get(code,0)==vals.get(7+7*w,0))
     return vals
 
 
 def negative_tests():
     cut=anchor('trace')['eq']['s4-repeated-axis-syzygy']
-    assert len(cut)==31
+    _require(len(cut)==31)
     orig=anchor('r1')
     for k,target in [('main',Q(24730461646838707595211,9395240960000000000000000)),('control',0)]:
-        assert sum(int(x)*orig[k]['values'][w] for w,x in cut.items())==target*orig[k]['den']
+        _require(sum(int(x)*orig[k]['values'][w] for w,x in cut.items())==target*orig[k]['den'])
     b=anchor('r1b')
-    assert Q(b['r'])==Q(1,7000)
+    _require(Q(b['r'])==Q(1,7000))
     v=Trace(b,False,old_bias=True)
     sharp=Q(6999,7000)
-    assert anchor('cut')['localizers']['impure-Q-vs-Da-uniform']['terms']==[['Q','','1'],['Q','aa','-1'],['Q','P','-6999/7000']]
+    _require(anchor('cut')['localizers']['impure-Q-vs-Da-uniform']['terms']==[['Q','','1'],['Q','aa','-1'],['Q','P','-6999/7000']])
     for words,vec,c,answer in [
             ('abcABC',[-57,-4,-4,35,706,706],sharp,Q(-188465496559676525906641,633088795852800000000000000000)),
             ('BCD',[1,1,1],Q(54,59),Q(-1473133286619536981,296038400000000000000000)),
@@ -1202,7 +1212,7 @@ def negative_tests():
             for y,z in zip(words,vec):
                 w=a+'Q'+y
                 total+=x*z*(v.value(w)-v.value(w+'aa')-c*v.value(w+'P'))
-        assert total==answer*v.den*sum(x*x for x in vec)
+        _require(total==answer*v.den*sum(x*x for x in vec))
     print('both old certificates fail exactly, including universal B+C+D',flush=True)
 
 
@@ -1225,39 +1235,39 @@ class Trace:
         self.framekeys=[]
         self.r=Q(0) if pure or self.K==24 else Q(1,7000)
         self.low=Lower(lowvalues(not pure)) if self.K==25 and not old_bias else None
-        assert self.den==self.terms['']>0
+        _require(self.den==self.terms['']>0)
         for key,num in self.terms.items():
-            assert type(num)==int
+            _require(type(num)==int)
             if key.startswith('@'):
                 seq=key[1:]
                 self.framekeys.append(seq)
                 self.register_frame(seq,num)
                 continue
-            assert len(key)<=6 and set(key)<=set(letters+axes+axes.upper())
-            assert all(key.lower().count(u)<=2 for u in axes)
+            _require(len(key)<=6 and set(key)<=set(letters+axes+axes.upper()))
+            _require(all(key.lower().count(u)<=2 for u in axes))
             o=transforms(key)
-            assert o and min(o)==key,key
+            _require(o and min(o)==key, key)
             for w,s in o.items():
-                assert w not in self.M
+                _require(w not in self.M)
                 self.M[w]=num*s
             if self.K==24:
-                assert R0.trace(key)*self.den==num,key
+                _require(R0.trace(key)*self.den==num, key)
             elif self.low and len(key)<=4:
-                assert self.low.trace(key)*self.den==num,('low',key)
-        assert 128*self.value('P')==self.den*self.K
+                _require(self.low.trace(key)*self.den==num, ('low',key))
+        _require(128*self.value('P')==self.den*self.K)
         if not old_bias:
-            assert len(self.framekeys)==(139 if pure else 365)
+            _require(len(self.framekeys)==(139 if pure else 365))
             self.bridge()
 
     def register_frame(self,w,num):
-        assert len(w)<=6 and set(w)<=set(AB+('rs' if self.pure else ''))
+        _require(len(w)<=6 and set(w)<=set(AB+('rs' if self.pure else '')))
         for p in permutations(range(4)):
             trans=str.maketrans(AB,''.join(AB[k+t] for t in (0,4) for k in p))
             x=w.translate(trans)
             for v in (x,x[::-1],x.translate(INV),x[::-1].translate(INV)):
                 for k in range(max(1,len(x))):
                     a=v[k:]+v[:k]
-                    assert self.S.setdefault(a,num)==num
+                    _require(self.S.setdefault(a,num)==num)
 
     @cache
     def frame(self,w):
@@ -1265,7 +1275,7 @@ class Trace:
             return self.S[w]
         for j,c in enumerate(w):
             if c==w[j-1]:
-                assert len(w)>1
+                _require(len(w)>1)
                 return self.frame(w[:j]+w[j+1:])
             if self.pure and (c in F4+'r')==(w[j-1] in F4+'r'):
                 return 0
@@ -1290,7 +1300,7 @@ class Trace:
                 v=sum(z*self.value(s+t[2:]) for s,z in d.items())
                 if self.pure: return 2*v
                 return 3*v-sum(a*b*self.value(x+y+t[2:]) for x,a in d.items() for y,b in d.items())
-        assert transforms(q) is None,('unassigned site word',q)
+        _require(transforms(q) is None, ('unassigned site word',q))
         return 0
 
     def bridge(self):
@@ -1304,12 +1314,12 @@ class Trace:
                 a=0
                 for row in product(*(enc[c] for c in w)):
                     a+=prod(x for _,x in row)*self.frame(''.join(c for c,_ in row))
-                assert a==v,('S4 bridge',w)
+                _require(a==v, ('S4 bridge',w))
                 count+=1
         self.nbridge=count
         if self.pure:
             c=anchor('trace')['eq']['s4-repeated-axis-syzygy']
-            assert sum(int(x)*self.value(w) for w,x in c.items())==0
+            _require(sum(int(x)*self.value(w) for w,x in c.items())==0)
             # Every choice of identity label and one translated Pauli axis,
             # not just the 49 representatives used in the elimination.
             tab={'a':[('P',1)],'e':[('Q',1)],'r':[('a',1)],'s':[('A',1)],
@@ -1321,11 +1331,11 @@ class Trace:
                 if set(w)<=set(tab) and k<=2:
                     a=sum(prod(y for _,y in r)*self.value(''.join(x for x,_ in r))
                           for r in product(*(tab[c] for c in w)))
-                    assert a==self.frame(w)*3**k
+                    _require(a==self.frame(w)*3**k)
                     if len(w)==6: direct+=1
-            assert direct==49
+            _require(direct==49)
         else:
-            assert 128*self.value('Pa')==-self.K*self.r*self.den
+            _require(128*self.value('Pa')==-self.K*self.r*self.den)
 
     def open_identities(self):
         m=self.value
@@ -1333,7 +1343,7 @@ class Trace:
             for n in range(6):
                 for seq in product('aA',repeat=n):
                     w=''.join(seq)
-                    assert 4*m('P'+w)==m(w)-m('a'+w)
+                    _require(4*m('P'+w)==m(w)-m('a'+w))
             return
         r=self.r
         def chk(p,u):
@@ -1345,13 +1355,13 @@ class Trace:
                 if 'unassigned site word' in str(e) and any(t.lower() in axes for t in u):
                     return False
                 raise
-            assert got==0,('erasure identity',p,u,got)
+            _require(got==0, ('erasure identity',p,u,got))
             return True
         eqs=[{'aaa':1,'aa':-1,'a':-r,'':r},{'aaP':1,'P':-r},{'PaP':1,'P':r}]
         for n in range(6):
             for seq in product('aA',repeat=n):
                 w=''.join(seq)
-                assert 4*m('P'+w)==m(w)-m('a'+w)
+                _require(4*m('P'+w)==m(w)-m('a'+w))
                 if n>3:continue
                 for b,x,f in [('P','a',1),('Q','A',-1)]:
                     L,R='Pa'+w+b,'P'+w+x+b
@@ -1360,7 +1370,7 @@ class Trace:
         for p in eqs:
             for n in range(7-max(map(len,p))):
                 for s in product(letters,repeat=n):
-                    assert chk(p,''.join(s))
+                    _require(chk(p,''.join(s)))
         cnt=0
         for p in (eqs[:3]+[{'PaQ':1,'PAQ':1},{'PaaQ':1,'PQ':-r},{'PaAQ':1,'PQ':r},
                            {'PaAP':1,'PAaP':-1},{'PaAQ':1,'PAAQ':1}]):
@@ -1405,10 +1415,10 @@ def rotational_check(t):
         for i in range(7):
             for a in range(N):
                 if P[0,a]:
-                    assert not P[1,a] and sum(P[1,a^k] for k in shift[i,1:])==1
+                    _require(not P[1,a] and sum(P[1,a^k] for k in shift[i,1:])==1)
         for w in t.framekeys:
             if 's' in w or 'r' in w:
-                assert t.frame(w)==(t.den//4 if set(w)<=set('rs') else 0)
+                _require(t.frame(w)==(t.den//4 if set(w)<=set('rs') else 0))
     if not t.pure:
         # Move all scalar edges in front of the alternating logical edge cycle.
         for w in t.framekeys:
@@ -1423,7 +1433,7 @@ def rotational_check(t):
                     scalar.append(d)
                     if a>=4:s=-s
             if alt and not alt[0][0]:alt=alt[1:]+alt[:1]
-            assert t.frame(w)==s*tensor(len(scalar),tuple(sorted(scalar))+tuple(d for _,d in alt))
+            _require(t.frame(w)==s*tensor(len(scalar),tuple(sorted(scalar))+tuple(d for _,d in alt)))
     Rs=[np.array(A,dtype=object) for A in ([[3,4,0],[-4,3,0],[0,0,5]],[[5,0,0],[0,3,4],[0,-4,3]])]
     count=0
     for num in (0,2,4,6):
@@ -1441,22 +1451,22 @@ def rotational_check(t):
                         if not m and 0 not in e and all(e.count(i)%2==0 for i in (1,2,3)):
                             val=Q(24*prod(prod(range(1,e.count(i),2)) for i in (1,2,3)),
                                   128*prod(range(1,num+2,2)))
-                        assert y==val*t.den
+                        _require(y==val*t.den)
                     T[subs]=y
                     if not t.pure and num+m<=4:
-                        assert sum(tensor(m+2,(j,j)+e) for j in (1,2,3))==t.r*y
+                        _require(sum(tensor(m+2,(j,j)+e) for j in (1,2,3))==t.r*y)
                 for R in Rs:
                     Y=T
                     for _ in range(deg):
                         Y=np.tensordot(Y,R,axes=(0,0))
-                    assert np.all(Y==T*5**deg),(num,m,active)
+                    _require(np.all(Y==T*5**deg), (num,m,active))
                     count+=1
     return count
 
 
 def mat(spec,words,fn,den):
     L=[[sum(t*fn(u[::-1]+a+v+b) for (a,b),t in spec.items()) for v in words] for u in words]
-    assert all(L[i][j]==L[j][i] for i,j in combinations(range(len(L)),2))
+    _require(all(L[i][j]==L[j][i] for i,j in combinations(range(len(L)),2)))
     return L,den
 
 
@@ -1496,16 +1506,16 @@ def basis(d,pure,extra=False):
 def frame_blocks(t,emit):
     pure=t.pure
     if pure:
-        assert [len(basis(k,True,True)) for k in (1,2,3)]==[11,61,311]
+        _require([len(basis(k,True,True)) for k in (1,2,3)]==[11,61,311])
         for w in basis(5,True,True):
             for part in ('abcdr','efghs'):
-                assert sum(t.frame(w+x) for x in part)==t.frame(w)
+                _require(sum(t.frame(w+x) for x in part)==t.frame(w))
     # Omit r,s using the verified partition relations. Decompose by the
     # simultaneous Pauli translations x spin only; no reversal symmetry.
     words=basis(3,pure)
-    assert len(words)==(169 if pure else 457)
+    _require(len(words)==(169 if pure else 457))
     reps=[w for w in words if w.startswith('a')]
-    assert len(reps)*8+1==len(words)
+    _require(len(reps)*8+1==len(words))
     reg=[]
     for j in range(8):
         reg.append(str.maketrans(AB,''.join(AB[i^j] for i in range(8))))
@@ -1520,8 +1530,8 @@ def frame_blocks(t,emit):
         A,d=mat({(x,y):1},words,t.frame,t.den)
         if x==y:
             r=t.K if x=='a' else 128-4*t.K
-            assert t.den*r==A[0][0]*128
-            assert all(t.frame(x+w)==A[0][i] for i,w in enumerate(words))
+            _require(t.den*r==A[0][0]*128)
+            _require(all(t.frame(x+w)==A[0][i] for i,w in enumerate(words)))
             A=[A[0][:1]+A[0]]+[row[:1]+row for row in A]
         emit('frame/'+x+y,A,d)
 
@@ -1533,9 +1543,9 @@ def frame_local(op,t,depth):
 def rankpsd(B):
     if not isinstance(B,Zmat):
         B=Zmat(B)
-    assert B==B.transpose()
+    _require(B==B.transpose())
     c=(-B).charpoly().coeffs()
-    assert min(c)>=0, 'not PSD'
+    _require(min(c)>=0, 'not PSD')
     return B.nrows()-next(i for i,v in enumerate(c) if v)
 def trace(M):
     return int(sum(M[i,i] for i in range(M.nrows())))
@@ -1549,7 +1559,7 @@ def physical(seed,K):
     if K==1:
         V=[[rng.randrange(-10,11)] for _ in range(n)]
     else:
-        assert K==2
+        _require(K==2)
         V=[[0,0] for _ in range(n)]
         p=rng.sample(range(1,8),7)
         h=rng.randint(12,48)
@@ -1568,22 +1578,22 @@ def physical(seed,K):
     G=Zmat(V)
     g=G.transpose()*G
     scale=int(g[0,0])
-    assert g==scale*Zmat(np.eye(K,dtype=int).tolist())
+    _require(g==scale*Zmat(np.eye(K,dtype=int).tolist()))
     P=G*G.transpose()
     I=Zmat(np.eye(n,dtype=int).tolist())
-    assert P*P==scale*P and trace(P)==K*scale
+    _require(P*P==scale*P and trace(P)==K*scale)
     r=Q()
     for j in range(7):
         for t in ('X','Y','Z'):
             W=Zmat([[x*(1 if t=='X' else 1-2*((i>>j)&1))
                      for x in V[i if t=='Z' else i^(1<<j)]] for i in range(n)])
             B=G.transpose()*W
-            assert B==int(B[0,0])*Zmat(np.eye(K,dtype=int).tolist())
+            _require(B==int(B[0,0])*Zmat(np.eye(K,dtype=int).tolist()))
             if t=='Y':
-                assert B.is_zero()
+                _require(B.is_zero())
             if j==0:
                 r+=Q(int(B[0,0]),scale)**2
-    assert 0<r<1
+    _require(0<r<1)
     J=Zmat([[x*(-1)**i.bit_count() for x in V[i^127]] for i in range(n)])
     F=J*J.transpose()
     def erased(A,j):
@@ -1596,8 +1606,8 @@ def physical(seed,K):
     d=r.denominator
     e=d-r.numerator
     D=d*(scale**2*I-A*A)-e*scale*P
-    assert D*D==e*scale**2*D and trace(D)==3*K*e*scale**2 and (D*P).is_zero()
-    assert d*A*A*A==d*scale*A*A+r.numerator*scale**2*(A-scale*I)
+    _require(D*D==e*scale**2*D and trace(D)==3*K*e*scale**2 and (D*P).is_zero())
+    _require(d*A*A*A==d*scale*A*A+r.numerator*scale**2*(A-scale*I))
     T=[I*scale,P,F]+R+S0
     # tau(u* Q v D) is proportional to this exact Gram.
     cols=[(F*x*D).entries() for x in T]
@@ -1684,16 +1694,16 @@ def assemble(v,t,name,d,r,p,edges=None,coherent=False,folded=False):
     den=lcm(*(Q(x).denominator for x in p.values()))
     ops={(a,b):int(x*den) for (a,b),x in p.items()}
     for k in range(d-t+1):
-        assert span(7-r,k)==perm(7-r,k)
+        _require(span(7-r,k)==perm(7-r,k))
     for j in range(1 if folded else d-t+1):
         U=[s for s in templates(t,d,r,j) if allowed(s[0],edges)]
         n=len(U)
         enlarged=folded or (coherent and j<=1)
         if folded:
-            assert t==0 and d==2 and r==1
+            _require(t==0 and d==2 and r==1)
             U.extend((w,(),0) for w in ('hH','Hh'))
         elif enlarged:
-            assert t==r==0 and ops=={('',''):1}
+            _require(t==r==0 and ops=={('',''):1})
             U.extend((w,tuple(range(j)),1) for w in coh)
         if not U:continue
         B=[[0]*len(U) for _ in U]
@@ -1706,7 +1716,7 @@ def assemble(v,t,name,d,r,p,edges=None,coherent=False,folded=False):
                         continue
                     a=move(u,r,y)
                     if h>=n:
-                        assert y==(1,)
+                        _require(y==(1,))
                         a=a.translate(str.maketrans('hH','iI'))
                     z+=(9 if enlarged else 1)*c*sum(x*v.value(w[::-1]+a0+a+a1)
                                                     for (a0,a1),x in ops.items())
@@ -1729,7 +1739,7 @@ def foreign_site(v,emit):
             for b in part:
                 p=both(factors(a),factors(b))
                 _,B,d=next(assemble(v,0,'bessel',2,2,p))
-                assert d==v.den
+                _require(d==v.den)
                 cols=[]
                 for i,(w,I,k) in enumerate(words):
                     if w:
@@ -1840,7 +1850,7 @@ def shifted(poly,rank,n,scale):
     # Positive eigenvalues only. Substitute t <- (t-n)/scale after
     # cancelling the full forced power t^(nullity) in det(tI+M).
     j=len(poly)-rank-1
-    assert poly[j]>0 and not any(poly[:j])
+    _require(poly[j]>0 and not any(poly[:j]))
     out=flint.fmpz_poly([0])
     x=flint.fmpz_poly([-n,1])
     f=1
@@ -1856,7 +1866,7 @@ class Ledger:
         self.start=tick()
 
     def emit(self,key,B,den):
-        assert key not in self.entries,key
+        _require(key not in self.entries, key)
         try:
             r=psd(B)
         except AssertionError as err:
@@ -1902,7 +1912,7 @@ class Ledger:
                 if shifted(poly,r,a*den,d):continue
             name=k
             a,b=endpoint(k,b)
-        assert a>0
+        _require(a>0)
         return dict(block=name,lo=a,hi=b,scale=d)
 
     def summary(self):
@@ -1956,7 +1966,7 @@ def frame_low(pure):
         tab=[]
         for i,e in enumerate(ck.unit):
             a,b=phase[e]
-            assert a*C[i,1]==b*C[i,0]
+            _require(a*C[i,1]==b*C[i,0])
             tab.append(int(a*C[i,0]+b*C[i,1]))
         s=np.asarray(tab,dtype=np.int64)[Z.units].sum(axis=1)
         for j in range(4):
@@ -1974,7 +1984,7 @@ def check_frame_anchors(t):
     f=frame_low(t.pure)
     for w in t.framekeys:
         if len(w)<=4:
-            assert t.frame(w)==t.den*f(w),('raw frame anchor',w)
+            _require(t.frame(w)==t.den*f(w), ('raw frame anchor',w))
 
 
 def next_test(v):
@@ -1983,10 +1993,10 @@ def next_test(v):
     G=[[v.value(x[::-1]+y) for y in (a,b)] for x in (a,b)]
     res=Q(4*G[0][0]+4*G[0][1]+G[1][1],v.den)
     if not v.pure:
-        assert res==Q(4*v.value('AAbPb')+4*v.value('AAbPab')+v.value('AABaaB'),v.den)
-        assert (res<0)==(v.K==25)
+        _require(res==Q(4*v.value('AAbPb')+4*v.value('AAbPab')+v.value('AABaaB'),v.den))
+        _require((res<0)==(v.K==25))
     else:
-        assert res>=0
+        _require(res>=0)
     return res
 
 
@@ -2003,7 +2013,7 @@ def evaluated_erasures(pure):
     # The first site is a hole in each slot. At a second site k, erasing
     # the products in slots (1,2) and (3,4) selects labels 0,1,6,11.
     for w,B in ck.B.items():
-        assert sum(B.get(k,0) for k in (0,1,6,11))==int(w[0]==w[1] and w[2]==w[3])
+        _require(sum(B.get(k,0) for k in (0,1,6,11))==int(w[0]==w[1] and w[2]==w[3]))
     E=[0]*4
     for h in cwr(range(14),5):
         m=120//prod(factorial(t) for t in Counter(h).values())
@@ -2021,7 +2031,7 @@ def evaluated_erasures(pure):
                 E[3]+=y*(-1)**sum(p[2:])
     T=[Q(128*x,32**4*X[7]) for x in E]
     vals=[(x-2*r*(28+100*r)+128*r*r)/(1-r)**2 for x in T]
-    assert vals[0]==28
+    _require(vals[0]==28)
     return (vals[2],vals[1],vals[3])
 
 
@@ -2086,7 +2096,7 @@ def physical_endpoints(v,emit):
         for n in range(3):
             for seq in product(letters,repeat=n):
                 w=''.join(seq)
-                assert terms(a+w)==terms(b+w)
+                _require(terms(a+w)==terms(b+w))
         for c in 'hij':
             for x,y in product((c,c.upper()),repeat=2):
                 try:
@@ -2094,7 +2104,7 @@ def physical_endpoints(v,emit):
                 except AssertionError as err:
                     if 'unassigned site word' in str(err):continue
                     raise
-                assert u==t
+                _require(u==t)
     for a,b in [('aPa','ABA'),('aPb','bBQ'),('bPa','aAQ'),('aPb','Qba')]:
         M,d=mat({('',''):1},[a,b],terms,v.den)
         emit('inter-site/'+a+':'+b,M,d)
@@ -2109,6 +2119,8 @@ def gcheck(x,p,q,z):
 
 
 def hcheck(x,q,z):
+    # On [0, sqrt(q)]: h_z(x) <= 0 always implies F(x) = x^3 + (q-x^2)^(3/2) >= z;
+    # equivalence (and h_z(x) > 0 => F(x) < z) requires x^3 <= z (enforced at callers).
     return (z-x**3)**2-(q-x*x)**3
 
 
@@ -2116,11 +2128,11 @@ def physical_center(v,bounds):
     p,q,z=moments(v)
     u,l,a,s=bounds
     if not p:
-        assert q==z==0
+        _require(q==z==0)
         return
-    assert 0<u<l<=a and l*l<=q and l**3<=z and s*s>=a
-    assert hcheck(u,q,z)>0 and hcheck(l,q,z)>0
-    assert gcheck(a,p,q,z)>0 and 3*p*a*a-4*q*a+z>0 and 6*p*a>4*q
+    _require(0<u<l<=a and u*u<q/2<l*l and l*l<=q and l**3<=z and s*s>=a)
+    _require(hcheck(u,q,z)>0 and hcheck(l,q,z)>0)
+    _require(gcheck(a,p,q,z)>0 and 3*p*a*a-4*q*a+z>0 and 6*p*a>4*q)
     # A full 12-pair spectrum for the three moments. Take nine equal roots
     # and compute a cubic for the remaining three by Newton's identities.
     x=Q(7,10000) if v.pure else Q(3,1000)
@@ -2128,7 +2140,7 @@ def physical_center(v,bounds):
     def f(y):
         return y**3-a*y*y+(a*a-b)*y/2-(a**3-3*a*b+2*c)/6
     ix=(6,34,189) if v.pure else (11,61,115)
-    assert all(f(Q(i,1000))*f(Q(i+1,1000))<0 for i in ix)
+    _require(all(f(Q(i,1000))*f(Q(i+1,1000))<0 for i in ix))
 
 
 def outer_interval(p,q,lo,hi):
@@ -2136,37 +2148,37 @@ def outer_interval(p,q,lo,hi):
     # Maximum: one larger and 11 equal smaller. Outward rational arithmetic.
     den=10**30
     m=next(i for i in range(1,13) if i*q>=p*p)
-    assert m in (2,3)
+    _require(m in (2,3))
     y=Q(isqrt(int(den*den*(m*q-p*p)/(m-1))),den)
     a=(p+y)/m
-    assert y>=0 and (m-1)*y*y<=m*q-p*p
-    assert lo<=(m-1)*a**3+(p-(m-1)*a)**3
+    _require(y>=0 and (m-1)*y*y<=m*q-p*p)
+    _require(lo<=(m-1)*a**3+(p-(m-1)*a)**3)
     x=Q(isqrt(int(den*den*11*(12*q-p*p)))+1,den)
     a=(p+x)/12
-    assert x*x>=11*(12*q-p*p)
+    _require(x*x>=11*(12*q-p*p))
     b=(p-a)/11
-    assert hi>=(a+2*b)*q-(2*a*b+b*b)*p+12*a*b*b
+    _require(hi>=(a+2*b)*q-(2*a*b+b*b)*p+12*a*b*b)
 
 
 def rectangle(pure,p,q,z0,z1,b0,b1):
     outer_interval(p,q,z0,z1)
     if pure:
         l,h,y,w=[Q(k,10**9) for k in (13727487,51179896,186344452,192756824)]
-        assert h*h<q/2<y*y and hcheck(h,q,z0)>0 and hcheck(y,q,z0)>0 and z0>=y**3
+        _require(h*h<q/2<y*y and hcheck(h,q,z0)>0 and hcheck(y,q,z0)>0 and z0>=y**3)
     else:
         l,h,y,w=[Q(k,10**8) for k in (2737933,9276654,9276653,12830290)]
-        assert y*y<=q/2<=h*h
-    assert 0<l<h and 0<y<w
-    assert l*l<q/2<w*w<q and hcheck(l,q,z1)<0 and hcheck(w,q,z1)<0
+        _require(y*y<=q/2<=h*h)
+    _require(0<l<h and 0<y<w)
+    _require(l*l<q/2<w*w<q and hcheck(l,q,z1)<0 and hcheck(w,q,z1)<0)
     # The x roots of the forbidden interval move monotonically apart.
     # A convex secant below the sharp cap is a sufficient test only:
     # g(x(t),z(t)) <= 0 and the physical upper root is >= x(t).
     a0,s0=b0[2:]
     a1,s1=b1[2:]
-    assert 0<a0<=a1<p and 6*p*a0>=4*q and z0<z1
-    assert gcheck(a0,p,q,z0)<=0 and gcheck(a1,p,q,z1)<=0
-    assert 0<s0 and 0<s1 and s0*s0<=a0 and s1*s1<=a1
-    assert 12*a1<=p or (12*a1-p)**2<=11*(12*q-p*p)
+    _require(0<a0<=a1<p and 6*p*a0>=4*q and z0<z1)
+    _require(gcheck(a0,p,q,z0)<=0 and gcheck(a1,p,q,z1)<=0)
+    _require(0<s0 and 0<s1 and s0*s0<=a0 and s1*s1<=a1)
+    _require(12*a1<=p or (12*a1-p)**2<=11*(12*q-p*p))
     return [(a,b) for a in (l,h) for b in (y,w)]
 
 
@@ -2176,7 +2188,7 @@ def continuation(pure,A,B):
     b0,b1=tuple(map(Q,u['bounds'])),tuple(map(Q,v['bounds']))
     p,q,z0=moments(left)
     p1,q1,z1=moments(right)
-    assert (p,q)==(p1,q1) and left.terms.keys()==right.terms.keys()
+    _require((p,q)==(p1,q1) and left.terms.keys()==right.terms.keys())
     corners=rectangle(pure,p,q,z0,z1,b0,b1)
     checked=0
     for t in [left,right]:
@@ -2195,7 +2207,7 @@ def continuation(pure,A,B):
     # the middle Bernstein coefficient by cross-evaluating their data.
     L={k:(M,d) for k,M,d in gaps_for(left,b1,('plus','minus'))}
     R={k:(M,d) for k,M,d in gaps_for(right,b0,('plus','minus'))}
-    assert L.keys()==R.keys()
+    _require(L.keys()==R.keys())
     for k,(X,d) in L.items():
         Y,e=R[k]
         D=lcm(d,e)
@@ -2207,7 +2219,7 @@ def continuation(pure,A,B):
 
 
 def control_gaps(t,bounds):
-    assert t.K==24 and t.value('PQ')==0
+    _require(t.K==24 and t.value('PQ')==0)
     count=0
     def check(k,B,d):
         nonlocal count
@@ -2226,7 +2238,7 @@ def process(name,pure,margin=False,extra=False,summary=None):
     if extra:
         physical_endpoints(t,L.emit)
     x,y,z=erasure_values(t)
-    assert x>=32-t.K and y>=0 and z>=0
+    _require(x>=32-t.K and y>=0 and z>=0)
     border=mean_rank(t)
     print('erased and shadow traces',str(x),str(y),str(z),'rank borders',border,flush=True)
     out=L.summary()
@@ -2236,9 +2248,9 @@ def process(name,pure,margin=False,extra=False,summary=None):
         print('least positive',name,out['margin'],flush=True)
     if summary:
         a=json.loads(payload(summary))
-        assert a['per_block']==out['per_block']
-        assert a['sha256']==sha256(payload(name)).hexdigest()
-        if margin: assert a['margin']==out['margin']
+        _require(a['per_block']==out['per_block'])
+        _require(a['sha256']==sha256(payload(name)).hexdigest())
+        if margin: _require(a['margin']==out['margin'])
     print('complete',name,out['blocks'],out['rows'],out['rank'],flush=True)
     Trace.value.cache_clear()
     Trace.frame.cache_clear()
@@ -2266,11 +2278,11 @@ def verify_all():
     p.add_argument('--only',choices=['pure','bias','anchors','negative'])
     p.add_argument('--ignore-ledgers',action='store_true')
     a=p.parse_args()
-    assert sha256(payload('anchors.json.gz')).hexdigest()=='0ffd375382d356c9fc3c7b703e357204a2b8c790ac373000d9fee20dbd32a0de'
+    _require(sha256(payload('anchors.json.gz')).hexdigest()=='0ffd375382d356c9fc3c7b703e357204a2b8c790ac373000d9fee20dbd32a0de')
     negative_tests()
-    assert not ghz(1,1)['residual'] and ghz(10,11)['residual']==Q(19793403,38167092496)
+    _require(not ghz(1,1)['residual'] and ghz(10,11)['residual']==Q(19793403,38167092496))
     controls=[physical(51927+i,1+i%2) for i in range(6)]
-    assert all(c['kl']==21 and c['rankD']==3*c['K'] for c in controls)
+    _require(all(c['kl']==21 and c['rankD']==3*c['K'] for c in controls))
     if a.only=='negative':return
     _dual().main(anchor('dual'))
     for pure in [True,False]:

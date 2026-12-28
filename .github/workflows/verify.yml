@@ -32,7 +32,7 @@ jobs:
       - name: Install exact arithmetic dependencies
         run: python3 -m pip install --no-cache-dir numpy scipy python-flint
       - name: Replay coupled degree-6 pure barrier and K=26 dual
-        run: python3 -B src/standalone.py --only pure
+        run: python3 -I -O -B src/standalone.py --only pure
 
   verify-v2-coupled-bias:
     runs-on: ubuntu-latest
@@ -47,4 +47,4 @@ jobs:
       - name: Install exact arithmetic dependencies
         run: python3 -m pip install --no-cache-dir numpy scipy python-flint
       - name: Replay coupled degree-6 biased barrier and non-saturation control
-        run: python3 -B src/standalone.py --only bias
+        run: python3 -I -O -B src/standalone.py --only bias
